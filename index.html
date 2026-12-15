@@ -829,7 +829,7 @@ body::before {
         <div id="inicio-drill-table" class="table-wrap">
           <div class="table-scroll">
             <table><thead><tr>
-              <th>Fecha</th><th>Hora</th><th>Canal</th><th>Monto USD</th><th>Pago</th><th>Curso</th><th>ID Lead</th><th>Código</th>
+              <th>Fecha</th><th>Hora</th><th>Canal</th><th>Monto USD</th><th>Pago</th><th>Curso</th><th>ID alumno</th><th>Código</th>
             </tr></thead><tbody id="inicio-drill-tbody"></tbody></table>
           </div>
         </div>
@@ -881,7 +881,7 @@ body::before {
             <option value="con">📎 Con comprobante</option>
             <option value="sin">⚠️ Sin comprobante</option>
           </select>
-          <input id="fil-search" placeholder="Buscar curso o lead..." oninput="renderTabla()">
+          <input id="fil-search" placeholder="Buscar curso, nombre, teléfono o ID..." oninput="renderTabla()">
         </div>
         <div class="table-wrap">
           <div class="table-scroll">
@@ -889,7 +889,7 @@ body::before {
               <thead><tr>
                 <th>Fecha</th><th>Asesor</th><th>Canal</th>
                 <th>Valor oficial</th><th>Pago alumno</th><th>Forma de pago</th>
-                <th>Curso / Producto</th><th>ID Lead</th><th>Teléfono</th>
+                <th>Curso / Producto</th><th>ID alumno</th><th>Teléfono</th>
                 <th>Email</th><th>Código</th><th>Aclaración</th><th>Comprobante</th><th>Estado</th>
                 <th id="th-check" style="display:none;width:36px">
                   <input type="checkbox" id="check-all" onchange="toggleCheckAll(this)" style="accent-color:var(--accent);width:15px;height:15px">
@@ -987,7 +987,7 @@ body::before {
           </div>
           <div class="form-group">
             <label class="form-label">Mail *</label>
-            <input type="email" class="form-input" id="f-email" placeholder="Ej: alumna@gmail.com" oninput="actualizarCompletitud()" onblur="autocompletarDesdeEmail()">
+            <input type="email" class="form-input" id="f-email" placeholder="Ej: alumna@gmail.com" oninput="actualizarCompletitud()" onblur="autocompletarAlumna()">
           </div>
           <div class="form-group">
             <label class="form-label">Forma de pago *</label>
@@ -1025,7 +1025,7 @@ body::before {
               <div id="curso-list" style="display:none;position:absolute;top:100%;left:0;right:0;background:rgba(255,255,255,0.97);border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 8px 24px rgba(0,0,0,0.12);z-index:100;max-height:220px;overflow-y:auto;margin-top:2px"></div>
             </div>
           </div>
-          <!-- Fila 4: Canal · País · ID Lead · Teléfono -->
+          <!-- Fila 4: Canal · País · Teléfono · Alumno (se reconoce solo) -->
           <div class="form-group">
             <label class="form-label">Canal *</label>
             <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:8px">
@@ -1048,12 +1048,12 @@ body::before {
             </div>
           </div>
           <div class="form-group">
-            <label class="form-label">ID Lead Kommo *</label>
-            <input type="text" class="form-input" id="f-lead" placeholder="Ej: 27537979" oninput="actualizarCompletitud()">
+            <label class="form-label">Teléfono *</label>
+            <input type="tel" class="form-input" id="f-telefono" placeholder="Ej: +5491112345678" oninput="actualizarCompletitud()" onblur="autocompletarAlumna()">
           </div>
           <div class="form-group">
-            <label class="form-label">Teléfono *</label>
-            <input type="tel" class="form-input" id="f-telefono" placeholder="Ej: +5491112345678" oninput="actualizarCompletitud()">
+            <label class="form-label">ID alumno</label>
+            <div id="f-alumna" style="font-size:13px;line-height:1.5;padding:9px 2px;color:var(--text)"></div>
           </div>
           <!-- Fila 5: Aclaración (3 cols) · Código comprobante (1 col) -->
           <div class="form-group" style="grid-column:span 3">
@@ -1165,13 +1165,13 @@ body::before {
           <option value="all">Todos los métodos</option>
           <option>Hotmart</option><option>Pesos Argentinos</option><option>Link Mercado Pago Argentina</option><option>Transferencia Argentina</option><option>Zelle</option><option>Bolívares</option><option>Pesos Chilenos</option><option>Pesos Dominicanos</option><option>Pesos Colombianos</option><option>Pesos Peruanos</option><option>PayPal</option><option>Binance</option>
         </select>
-        <input id="admin-fil-search" style="max-width:180px" placeholder="Buscar nombre o lead..." oninput="renderAdmin()">
+        <input id="admin-fil-search" style="max-width:180px" placeholder="Buscar nombre, teléfono o ID..." oninput="renderAdmin()">
       </div>
       <div class="table-wrap">
         <div class="table-scroll">
           <table>
             <thead><tr>
-              <th>Fecha</th><th>Asesor</th><th>ID Lead</th><th>Nombre</th><th>País / Pago</th><th>Valor oficial</th><th>Pago alumno</th><th>Descuento</th><th>Venta neta</th><th style="border-left:2px solid var(--border)">M.Final USD</th><th>= USD</th><th style="border-left:2px solid var(--border)">M.Final ARS</th><th>= ARS</th><th>Estado</th><th style="width:36px"></th>
+              <th>Fecha</th><th>Asesor</th><th>ID alumno</th><th>Nombre</th><th>País / Pago</th><th>Valor oficial</th><th>Pago alumno</th><th>Descuento</th><th>Venta neta</th><th style="border-left:2px solid var(--border)">M.Final USD</th><th>= USD</th><th style="border-left:2px solid var(--border)">M.Final ARS</th><th>= ARS</th><th>Estado</th><th style="width:36px"></th>
             </tr></thead>
             <tbody id="admin-body"></tbody>
           </table>
@@ -1185,6 +1185,11 @@ body::before {
         <div class="section-title" id="clientes-title">Alumnos</div>
       </div>
       <div class="filters" id="clientes-filters">
+        <select id="fil-cl-origen" onchange="renderClientes()">
+          <option value="all">Todas las personas</option>
+          <option value="hub">Con ventas en el Hub</option>
+          <option value="previas">Solo compras anteriores</option>
+        </select>
         <select id="fil-cl-asesor" onchange="renderClientes()">
           <option value="all">Todos los asesores</option>
         </select>
@@ -1200,7 +1205,7 @@ body::before {
         <select id="fil-cl-mes" onchange="renderClientes()">
           <option value="all">Todos los meses</option>
         </select>
-        <input id="clientes-search" placeholder="Buscar nombre o email..." oninput="renderClientes()" style="flex:1;min-width:140px">
+        <input id="clientes-search" placeholder="Buscar nombre, email, teléfono o ID..." oninput="renderClientes()" style="flex:1;min-width:140px">
       </div>
       <div id="clientes-body"></div>
     </section>
@@ -1235,7 +1240,7 @@ body::before {
 
 <div class="toast" id="toast"></div>
 
-<div style="position:fixed;bottom:14px;right:16px;z-index:9999;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:600;color:rgba(255,255,255,0.45);background:rgba(0,0,0,0.18);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);pointer-events:none;letter-spacing:0.03em;">v1.581</div>
+<div style="position:fixed;bottom:14px;right:16px;z-index:9999;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:600;color:rgba(255,255,255,0.45);background:rgba(0,0,0,0.18);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);pointer-events:none;letter-spacing:0.03em;">v1.705</div>
 
 <script>
 const DB_URL = 'https://coach-estetico-ventas-default-rtdb.firebaseio.com';
@@ -1372,6 +1377,10 @@ async function dbSet(path, data) {
   const r = await _fbFetch(path, { method: 'PUT', body: JSON.stringify(data) }, 'PUT');
   return r.ok;
 }
+async function dbPatch(path, data) { // agrega o cambia solo los campos enviados
+  const r = await _fbFetch(path, { method: 'PATCH', body: JSON.stringify(data) }, 'PATCH');
+  return r.ok;
+}
 async function dbDelete(path) {
   const r = await _fbFetch(path, { method: 'DELETE' }, 'DELETE');
   return r.ok;
@@ -1399,6 +1408,7 @@ async function loadVentas(soloSiCambio) {
     Object.entries(data).forEach(([k, v]) => ventas.push({ _key: k, ...v }));
     ventas.sort((a,b) => (b.cargado||'').localeCompare(a.cargado||''));
   }
+  resolverVentas();
   return true;
 }
 async function loadPlantillas() {
@@ -1470,6 +1480,8 @@ async function init() {
     const overlay = document.getElementById('login-overlay');
     if (overlay) overlay.style.display = 'none';
     aplicarPermisos(false);
+    // Primero las personas: al cargar las ventas, cada una se engancha con la suya
+    await loadAlumnas();
     await Promise.all([loadVentas(), loadCierres(), loadCalendarioConfig()]);
     document.getElementById('loading-state').style.display = 'none';
     renderAll();
@@ -1484,6 +1496,8 @@ async function init() {
     document.addEventListener('visibilitychange', function(){ if (!document.hidden) refreshData(); });
     // Migrar comprobantes embebidos al nodo /comprobantes (aliviana /ventas de ~9MB a ~0.5MB)
     setTimeout(silentMigrateComprobantes, 3000);
+    // Guardar el ID de las personas que aparecen en ventas y todavía no tienen ficha
+    setTimeout(guardarAlumnasNuevas, 4000);
   } catch(e) {
     document.getElementById('loading-state').innerHTML =
       '<div style="padding:40px;color:red;font-size:14px">' +
@@ -1645,8 +1659,7 @@ function filteredVentas(asesor, mes, pago, search, estado, comprobante) {
       if (comprobante==='sin' && tiene) return false;
     }
     if (search) {
-      const q = search.toLowerCase();
-      if (!cursoConCombo(v).toLowerCase().includes(q) && !(v.lead||'').includes(q)) return false;
+      if (!ventaCoincide(v, search)) return false;
     }
     return true;
   }).sort((a,b) => (a.fecha||'').localeCompare(b.fecha||''));
@@ -1865,7 +1878,7 @@ function filterDrill(asesor) {
         '<div class="venta-card-row"><span class="venta-card-label">Fecha</span><span class="venta-card-val">' + ((v.fecha||'').split('-').reverse().join('/') || '—') + ' · ' + h + '</span></div>' +
         '<div class="venta-card-row"><span class="venta-card-label">Curso</span><span class="venta-card-val">' + (cursoConCombo(v)||'—') + '</span></div>' +
         '<div class="venta-card-row"><span class="venta-card-label">Pago</span><span class="venta-card-val">' + (v.pago||'—') + '</span></div>' +
-        (v.lead ? '<div class="venta-card-row"><span class="venta-card-label">Lead</span><span class="venta-card-val"><a href="https://coachestetico.kommo.com/leads/detail/' + v.lead + '" target="_blank" style="color:var(--accent)">' + v.lead + '</a></span></div>' : '') +
+        '<div class="venta-card-row"><span class="venta-card-label">ID alumno</span><span class="venta-card-val">' + idAlumnaHTML(v) + '</span></div>' +
       '</div>';
     }).join('') : '<div class="empty-state">Sin ventas</div>';
   } else {
@@ -1880,7 +1893,7 @@ function filterDrill(asesor) {
           '<td class="mono" style="font-weight:600;color:var(--accent)">$' + parseFloat(v.monto||0).toLocaleString('en-US') + '</td>' +
           '<td style="font-size:11px">' + (v.pago||'—') + '</td>' +
           '<td style="font-size:11px">' + (cursoConCombo(v)||'—') + '</td>' +
-          '<td class="mono">' + (v.lead ? '<a href="https://coachestetico.kommo.com/leads/detail/' + v.lead + '" target="_blank" style="color:var(--accent);font-weight:600">' + v.lead + '</a>' : '—') + '</td>' +
+          '<td class="mono">' + idAlumnaHTML(v) + '</td>' +
           '<td class="mono" style="color:var(--text3)">' + (v.codigo||'—') + '</td>' +
           '</tr>'
         ).join('')
@@ -2040,9 +2053,9 @@ function renderTabla() {
       '<div class="venta-card-row"><span class="venta-card-label">Curso</span><span class="venta-card-val">' + (cursoConCombo(v)||'—') + '</span></div>' +
       '<div class="venta-card-row"><span class="venta-card-label">Pago</span><span class="venta-card-val">' + (v.pago||'—') + (v.montoLocal?' · '+v.montoLocal:'') + '</span></div>' +
       '<div class="venta-card-row"><span class="venta-card-label">Estado</span><span class="venta-card-val"><span class="estado-select ' + estadoClass(est) + '">' + est + '</span></span></div>' +
-      (v.lead ? '<div class="venta-card-row"><span class="venta-card-label">ID Lead</span><span class="venta-card-val"><a href="https://coachestetico.kommo.com/leads/detail/' + v.lead + '" target="_blank" style="color:var(--accent);font-weight:600">' + v.lead + '</a></span></div>' : '') +
+      '<div class="venta-card-row"><span class="venta-card-label">ID alumno</span><span class="venta-card-val">' + idAlumnaHTML(v) + '</span></div>' +
       (v.telefono ? '<div class="venta-card-row"><span class="venta-card-label">Teléfono</span><span class="venta-card-val">' + v.telefono + '</span></div>' : '') +
-      (v.email ? '<div class="venta-card-row"><span class="venta-card-label">Email</span><span class="venta-card-val"><a href="https://coachestetico.kommo.com/leads/list/pipeline/4650404/?skip_filter=Y&term=' + encodeURIComponent(v.email) + '" target="_blank" style="color:var(--accent)">' + v.email + '</a></span></div>' : '') +
+      (v.email ? '<div class="venta-card-row"><span class="venta-card-label">Email</span><span class="venta-card-val">' + escHtml(v.email) + '</span></div>' : '') +
       (v.comprobante ? '<div class="venta-card-row"><span class="venta-card-label">Comprobante</span><span class="venta-card-val"><a href="#" onclick="event.preventDefault();verComprobanteVenta(\'' + v._key + '\',1)" style="color:var(--accent)">Ver imagen 1</a>' + (v.comprobante2 ? ' · <a href="#" onclick="event.preventDefault();verComprobanteVenta(\'' + v._key + '\',2)" style="color:var(--accent)">Ver imagen 2</a>' : '') + '</span></div>' : '') +
     '</div>';
   }).join('');
@@ -2069,11 +2082,11 @@ function renderTabla() {
       '<td style="font-size:11px;color:var(--text2);white-space:nowrap">' + (v.montoLocal||'—') + '</td>' +
       '<td style="font-size:11px;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + (v.pago||'') + '">' + (v.pago||'—') + '</td>' +
       '<td style="font-size:11px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + (cursoConCombo(v,' + ')||'') + '">' + (cursoConCombo(v)||'—') + '</td>' +
-      '<td class="mono">' + (v.lead ? '<a href="https://coachestetico.kommo.com/leads/detail/' + v.lead + '" target="_blank" style="color:var(--accent);text-decoration:none;font-weight:600">' + v.lead + '</a>' : '—') + '</td>' +
+      '<td class="mono">' + idAlumnaHTML(v) + '</td>' +
       '<td style="font-size:11px;white-space:nowrap">' + (v.telefono||'—') + '</td>' +
-      '<td style="font-size:11px;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + (v.email||'') + '">' + (v.email ? '<a href="https://coachestetico.kommo.com/leads/list/pipeline/4650404/?skip_filter=Y&term=' + encodeURIComponent(v.email) + '" target="_blank" style="color:var(--accent);text-decoration:none">' + v.email + '</a>' : '—') + '</td>' +
+      '<td style="font-size:11px;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + (v.email||'') + '">' + (v.email ? escHtml(v.email) : '—') + '</td>' +
       '<td class="mono" style="color:var(--text3)">' + (v.codigo||'—') + '</td>' +
-      '<td style="font-size:11px;color:var(--text2);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + (v.nota||'') + '">' + (v.nota||'—') + '</td>' +
+      '<td style="font-size:11px;color:var(--text2);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + escHtml(notaVisible(v)) + '">' + escHtml(notaVisible(v)||'—') + '</td>' +
       '<td style="white-space:nowrap">' + (v.comprobante ? compThumbHTML(v,1,28) + (v.comprobante2 ? ' ' + compThumbHTML(v,2,28) : '') : '—') + '</td>' +
       '<td><span class="estado-select ' + estadoClass(est) + '">' + est + '</span></td>' +
       chkTd +
@@ -2185,11 +2198,10 @@ function editarVenta(key) {
   document.getElementById('f-pago').value = v.pago||'';
   sincronizarPagoAlumnoUSD();
   document.getElementById('f-curso').value = v.curso||'';
-  document.getElementById('f-lead').value = v.lead||'';
   document.getElementById('f-codigo').value = v.codigo||'';
   document.getElementById('f-telefono').value = v.telefono||'';
   document.getElementById('f-email').value = v.email||'';
-  document.getElementById('f-nota').value = v.nota||'';
+  document.getElementById('f-nota').value = notaVisible(v);
   // Nombre y apellido — compatibilidad con ventas viejas que tienen todo en v.nombre
   var _nbParts = (v.nombre||'').trim().split(/\s+/);
   document.getElementById('f-nombre').value = v.nombre && v.apellido ? v.nombre : (_nbParts[0]||'');
@@ -2407,7 +2419,7 @@ function renderStats() {
 
   // ── Recompras ──
   const cMap = {};
-  ventas.filter(v=>(v.estado||'Pendiente')!=='Rechazada').forEach(v=>{ const k=(v.email||'').toLowerCase().trim()||('ne_'+(v.lead||v._key)); if(!cMap[k]) cMap[k]={nombre:v.nombre||v.email||k,n:0}; cMap[k].n++; });
+  ventas.filter(v=>(v.estado||'Pendiente')!=='Rechazada').forEach(v=>{ const k=idDeVenta(v)||v._key; if(!cMap[k]) cMap[k]={nombre:v.nombre||v.email||k,n:0}; cMap[k].n++; });
   const allCl = Object.values(cMap);
   const recomp = allCl.filter(c=>c.n>1).sort((a,b)=>b.n-a.n);
   const pctRecomp = allCl.length > 0 ? Math.round(recomp.length/allCl.length*100) : 0;
@@ -4314,7 +4326,6 @@ function iniciarCobroCuota(ventaKey, cuotaIdx) {
   asegurarOpcionPago(v.pago);
   document.getElementById('f-pago').value     = v.pago     || '';
   document.getElementById('f-curso').value    = v.curso    || '';
-  document.getElementById('f-lead').value     = v.lead     || '';
   document.getElementById('f-email').value    = v.email    || '';
   document.getElementById('f-telefono').value = v.telefono || '';
   document.getElementById('f-nombre').value   = v.nombre   || '';
@@ -4471,8 +4482,7 @@ function renderAdmin() {
     if (pais!=='all' && (v.pais||'')!==pais) return false;
     if (pago!=='all' && (v.pago||'')!==pago) return false;
     if (search) {
-      const haystack = [(v.nombre||''),(v.email||''),(v.lead||''),cursoConCombo(v)].join(' ').toLowerCase();
-      if (!haystack.includes(search)) return false;
+      if (!ventaCoincide(v, search)) return false;
     }
     return true;
   });
@@ -4594,8 +4604,8 @@ function renderAdmin() {
         '<td colspan="15" style="padding:0">' +
           '<div style="padding:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px">' +
 
-            // Datos del lead
-            '<div style="grid-column:1/-1;font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;padding-bottom:6px;border-bottom:1px solid var(--border)">Datos del lead</div>' +
+            // Datos del alumno
+            '<div style="grid-column:1/-1;font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;padding-bottom:6px;border-bottom:1px solid var(--border)">Datos del alumno</div>' +
             '<div class="admin-field"><label class="form-label" style="font-size:11px">Nombre</label>' +
               '<input class="form-input" style="font-size:13px;padding:6px 10px" value="' + escAdm(v.nombre||'') + '" placeholder="Nombre" onchange="updateAdminField(\'' + v._key + '\',\'nombre\',this.value)"></div>' +
             '<div class="admin-field"><label class="form-label" style="font-size:11px">Apellido</label>' +
@@ -4605,12 +4615,12 @@ function renderAdmin() {
                 '<option value="">Seleccionar...</option>' +
                 PAISES.map(function(p){ return '<option' + ((v.pais||'')=== p?' selected':'') + '>' + p + '</option>'; }).join('') +
               '</select></div>' +
-            '<div class="admin-field"><label class="form-label" style="font-size:11px">ID Lead Kommo</label>' +
-              '<div style="font-size:13px;padding:6px 2px">' + (v.lead ? '<a href="https://coachestetico.kommo.com/leads/detail/' + v.lead + '" target="_blank" style="color:var(--accent);font-weight:600;text-decoration:none">' + v.lead + ' ↗</a>' : '<span style="color:var(--text3)">—</span>') + '</div></div>' +
+            '<div class="admin-field"><label class="form-label" style="font-size:11px">ID alumno</label>' +
+              '<div style="font-size:13px;padding:6px 2px">' + idAlumnaHTML(v) + '</div></div>' +
             '<div class="admin-field"><label class="form-label" style="font-size:11px">Canal</label>' +
               '<div style="font-size:13px;padding:6px 2px;font-weight:600;color:' + canalColor(v.canal) + '">' + (v.canal||'—') + '</div></div>' +
             '<div class="admin-field"><label class="form-label" style="font-size:11px">Email</label>' +
-              '<div style="font-size:13px;padding:6px 2px">' + (v.email ? '<a href="https://coachestetico.kommo.com/leads/list/pipeline/4650404/?skip_filter=Y&term=' + encodeURIComponent(v.email) + '" target="_blank" style="color:var(--accent);text-decoration:none">' + v.email + ' ↗</a>' : '<span style="color:var(--text3)">—</span>') + '</div></div>' +
+              '<div style="font-size:13px;padding:6px 2px">' + (v.email ? escHtml(v.email) : '<span style="color:var(--text3)">—</span>') + '</div></div>' +
             '<div class="admin-field"><label class="form-label" style="font-size:11px">Teléfono</label>' +
               '<div style="font-size:13px;padding:6px 2px;color:var(--text2)">' + (v.telefono||'—') + '</div></div>' +
 
@@ -4715,7 +4725,7 @@ function renderAdmin() {
         ((v.fecha||'').split('-').reverse().join('/') || '—') +
       '</td>' +
       '<td><span class="badge badge-' + (v.asesor||'').toLowerCase() + '">' + (v.asesor||'') + '</span></td>' +
-      '<td class="mono">' + (v.lead ? '<a href="https://coachestetico.kommo.com/leads/detail/' + v.lead + '" target="_blank" onclick="event.stopPropagation()" style="color:var(--accent);font-weight:600;text-decoration:none">' + v.lead + '</a>' : '<span style="color:var(--text3)">—</span>') + '</td>' +
+      '<td class="mono">' + idAlumnaHTML(v) + '</td>' +
       '<td style="font-size:13px;font-weight:500">' + (v.nombre||'<span style="color:var(--text3)">Sin nombre</span>') + '</td>' +
       '<td style="font-size:12px">' +
         '<div style="color:var(--text2);white-space:nowrap">' + (v.pais||'—') + '</div>' +
@@ -4779,7 +4789,7 @@ function abrirNotificaciones() {
       var fecha = n.timestamp ? new Date(n.timestamp).toLocaleString('es-AR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}) : '—';
       var cambiosHtml = '';
       if (n.cambios) {
-        var campos = { asesor:'Asesor', fecha:'Fecha', monto:'Valor oficial', montoLocal:'Pago alumno', pago:'Forma de pago', curso:'Curso', canal:'Canal', nombre:'Nombre', apellido:'Apellido', pais:'País', email:'Email', lead:'ID Lead', telefono:'Teléfono', nota:'Aclaración', codigo:'Código', cursoCombo:'Curso combinado', estado:'Estado', comprobante:'Comprobante' };
+        var campos = { asesor:'Asesor', fecha:'Fecha', monto:'Valor oficial', montoLocal:'Pago alumno', pago:'Forma de pago', curso:'Curso', canal:'Canal', nombre:'Nombre', apellido:'Apellido', pais:'País', email:'Email', lead:'ID anterior', telefono:'Teléfono', nota:'Aclaración', codigo:'Código', cursoCombo:'Curso combinado', estado:'Estado', comprobante:'Comprobante' };
         Object.keys(n.cambios).forEach(function(campo) {
           var lbl = campos[campo] || campo;
           var antes = String(n.cambios[campo].antes||'—');
@@ -4795,7 +4805,7 @@ function abrirNotificaciones() {
               (n.type === 'edit_aprobada' ? '⚠️ Venta aprobada editada' : '✏️ Venta editada') +
               (leida ? '' : ' <span style="font-size:10px;background:var(--accent);color:#fff;border-radius:20px;padding:1px 7px">Nueva</span>') + '</div>' +
             '<div style="font-size:12px;color:var(--text3);margin-top:2px"><strong>' + (n.nombreAlumno||'—') + '</strong>' +
-              (n.ventaLead ? ' · lead ' + n.ventaLead : '') +
+              (n.alumnaId ? ' · ' + n.alumnaId : '') +
               (n.ventaFecha ? ' · venta del ' + n.ventaFecha.split('-').reverse().join('/') : '') +
               ' · editada por <strong>' + (n.editadoPor||'—') + '</strong> · ' + fecha + '</div>' +
             cambiosHtml +
@@ -4823,7 +4833,7 @@ function historialVentaHTML(v) {
   if (!propias.length) return '';
   var etiquetas = { asesor:'Asesor', fecha:'Fecha', monto:'Valor oficial', montoLocal:'Pago alumno', pago:'Forma de pago',
     curso:'Curso', cursoCombo:'Curso combinado', canal:'Canal', nombre:'Nombre', apellido:'Apellido', pais:'País',
-    email:'Email', lead:'ID Lead', telefono:'Teléfono', nota:'Aclaración', codigo:'Código', estado:'Estado', comprobante:'Comprobante' };
+    email:'Email', lead:'ID anterior', telefono:'Teléfono', nota:'Aclaración', codigo:'Código', estado:'Estado', comprobante:'Comprobante' };
   var filas = propias.map(function(n) {
     var cuando = n.timestamp
       ? new Date(n.timestamp).toLocaleString('es-AR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'})
@@ -4854,11 +4864,11 @@ function marcarTodasLeidas() {
 
 async function guardarNotificacionEdicion(ventaOriginal, ventaNueva, opciones) {
   opciones = opciones || {};
-  var CAMPOS_RASTREAR = ['asesor','fecha','monto','montoLocal','pago','curso','cursoCombo','canal','nombre','apellido','pais','email','lead','telefono','nota','codigo','estado'];
+  var CAMPOS_RASTREAR = ['asesor','fecha','monto','montoLocal','pago','curso','cursoCombo','canal','nombre','apellido','pais','email','telefono','nota','codigo','estado'];
   var cambios = {};
   CAMPOS_RASTREAR.forEach(function(c) {
-    var antes = String(ventaOriginal[c]||'');
-    var despues = String(ventaNueva[c]||'');
+    var antes = c === 'nota' ? notaVisible(ventaOriginal) : String(ventaOriginal[c]||'');
+    var despues = c === 'nota' ? notaVisible(ventaNueva) : String(ventaNueva[c]||'');
     if (antes !== despues) cambios[c] = { antes: antes, despues: despues };
   });
   // Si cambió el comprobante también se deja constancia, aunque la imagen no se guarde acá
@@ -4872,7 +4882,7 @@ async function guardarNotificacionEdicion(ventaOriginal, ventaNueva, opciones) {
     editadoPor: usuarioActual||'',
     nombreAlumno: (ventaOriginal.nombre||'') + (ventaOriginal.apellido ? ' '+ventaOriginal.apellido : ''),
     ventaFecha: ventaOriginal.fecha||'',
-    ventaLead: ventaOriginal.lead||'',
+    alumnaId: ventaNueva.alumnaId||idDeVenta(ventaOriginal),
     ventaKey: opciones.ventaKey||'',
     histId: ventaNueva.histId || opciones.ventaKey || '',
     cambios: cambios
@@ -4887,9 +4897,12 @@ function confirmarVenta() {
   const monto = parseFloat(document.getElementById('f-monto').value);
   const pago = document.getElementById('f-pago').value;
   const curso = document.getElementById('f-curso').value.trim();
-  const lead = document.getElementById('f-lead').value.trim();
+  // Al editar una venta vieja se conserva su número anterior, aunque ya no se muestre ni se pida
+  const lead = (window._editKey && window._ventaOriginal && window._ventaOriginal.lead) || undefined;
   const codigo = document.getElementById('f-codigo').value.trim();
-  const nota = document.getElementById('f-nota').value.trim();
+  // Si la nota no se tocó, queda guardada tal como estaba (puede tener un enlace viejo que no se muestra)
+  const _notaForm = document.getElementById('f-nota').value.trim(), _notaOrig = window._editKey && window._ventaOriginal;
+  const nota = (_notaOrig && _notaForm === notaVisible(_notaOrig)) ? (_notaOrig.nota||'') : _notaForm;
   const email = document.getElementById('f-email').value.trim();
   const telefono = document.getElementById('f-telefono').value.trim();
   const canalEl = document.querySelector('input[name="canal"]:checked');
@@ -4912,7 +4925,6 @@ function confirmarVenta() {
   if (!apellido) _faltan.push('Apellido');
   if (!paisVenta) _faltan.push('País');
   if (!email) _faltan.push('Email');
-  if (!lead) _faltan.push('ID Lead');
   if (!telefono) _faltan.push('Teléfono');
   if (requiereML && !montoLocalRaw) _faltan.push('Monto local (obligatorio en ' + paisVenta + ')');
   if (_faltan.length) { showToast('Falta completar: ' + _faltan.join(', ')); return; }
@@ -4953,7 +4965,7 @@ function confirmarVenta() {
     '<span class="amount">$' + monto.toLocaleString('en-US') + ' USD</span>' +
     ' vía <strong>' + pago + '</strong> · <strong>' + canal + '</strong><br>' +
     curso +
-    (lead ? '<br><span style="color:var(--text3)">Lead: ' + lead + '</span>' : '') +
+    '<br><span style="color:var(--text3)">' + (alumnaDelForm() ? 'ID ' + alumnaDelForm() : 'Persona nueva: el ID se crea al guardar') + '</span>' +
     (codigo ? ' · <span style="color:var(--text3)">' + codigo + '</span>' : '') +
     (email ? '<br><span style="color:var(--text3)">Email: ' + email + '</span>' : '') +
     (comprobanteData ? '<br><span style="color:var(--text3)">📎 ' + (comprobanteData2 ? '2 comprobantes adjuntos' : 'Comprobante adjunto') + '</span>' : '') +
@@ -4995,7 +5007,8 @@ async function avisarSlackComprobante(v, blobs, tipo) {
     for (var i = 0; i < blobs.length; i++) if (blobs[i]) archivos.push(await _achicarImagen(blobs[i]));
     if (!archivos.length) return;
     var d = _ventaParaSlack(v);
-    ['lead','codigo','email','telefono','pais','canal','fecha','nota','montoLocal'].forEach(function(k){ d[k] = v[k]; });
+    ['alumnaId','codigo','email','telefono','pais','canal','fecha','nota','montoLocal'].forEach(function(k){ d[k] = v[k]; });
+    d.nota = notaVisible(v);
     fetch('/api/slack-comprobante', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -5013,7 +5026,7 @@ async function guardarVenta() {
   closeModal();
   try {
     var esEdicion = !!window._editKey;
-    var ventaOriginal = window._ventaOriginal || null;
+    var ventaOriginal = (esEdicion && window._ventaOriginal) || null;
     var eraAprobada = ventaOriginal && (ventaOriginal.estado||'Pendiente') === 'Aprobado';
     // pendiente always has estado:'Pendiente' — auto-reset is built in
     // La venta vieja se borra DESPUES de guardar la nueva: si Firebase rechaza
@@ -5026,6 +5039,7 @@ async function guardarVenta() {
     var _blobC1 = '', _blobC2 = '';
     if (pendiente.comprobante && pendiente.comprobante.indexOf('data:') === 0) { _blobC1 = pendiente.comprobante; pendiente.comprobante = '@ref'; }
     if (pendiente.comprobante2 && pendiente.comprobante2.indexOf('data:') === 0) { _blobC2 = pendiente.comprobante2; pendiente.comprobante2 = '@ref'; }
+    pendiente.alumnaId = asignarAlumna(pendiente, ventaOriginal ? idDeVenta(ventaOriginal) : '');
     const saved = await dbPush('/ventas', pendiente);
     if (!saved) throw new Error('Firebase rechazo la escritura — ' + (_fbLastError || 'sin detalle'));
     // Recien ahora, con la nueva venta ya guardada, se borra la version vieja
@@ -5072,8 +5086,11 @@ async function guardarVenta() {
 }
 
 function limpiarForm() {
+  window._editKey = null;
+  window._ventaOriginal = null;
+  document.getElementById('btn-confirmar').textContent = 'Revisar y confirmar';
   ['f-asesor','f-pago','f-pais'].forEach(function(id){ document.getElementById(id).value=''; });
-  ['f-monto','f-monto-local','f-curso','f-lead','f-codigo','f-email','f-telefono','f-nota','f-nombre','f-apellido'].forEach(function(id){ document.getElementById(id).value=''; });
+  ['f-monto','f-monto-local','f-curso','f-codigo','f-email','f-telefono','f-nota','f-nombre','f-apellido'].forEach(function(id){ document.getElementById(id).value=''; });
   document.querySelectorAll('input[name="canal"]').forEach(function(r){ r.checked=false; });
   document.getElementById('f-fecha').valueAsDate = new Date();
   sincronizarPagoAlumnoUSD(); // destraba el campo de pago alumno
@@ -5140,39 +5157,41 @@ function _acumularVentaCurso(map, v) {
   });
 }
 
-// Autocomplete de alumno al ingresar el mail
-function autocompletarDesdeEmail() {
-  var email = (document.getElementById('f-email').value||'').trim().toLowerCase();
-  if (!email || !ventas) return;
-  // Buscar la venta más reciente con ese mail
-  var coincidencias = ventas.filter(function(v){ return (v.email||'').toLowerCase() === email; });
-  if (!coincidencias.length) return;
-  // Ordenar por fecha de carga más reciente
-  coincidencias.sort(function(a,b){ return (b.cargado||'').localeCompare(a.cargado||''); });
-  var v = coincidencias[0];
-  var camposLlenados = [];
-  // Nombre y apellido
-  var nbParts = (v.nombre||'').trim().split(/\s+/);
-  var nbVal = v.apellido ? v.nombre : (nbParts[0]||'');
-  var apVal = v.apellido || (nbParts.length>1 ? nbParts.slice(1).join(' ') : '');
-  if (nbVal && !document.getElementById('f-nombre').value.trim()) {
-    document.getElementById('f-nombre').value = nbVal; camposLlenados.push('Nombre');
-  }
-  if (apVal && !document.getElementById('f-apellido').value.trim()) {
-    document.getElementById('f-apellido').value = apVal; camposLlenados.push('Apellido');
-  }
-  if (v.pais && !document.getElementById('f-pais').value.trim()) {
-    document.getElementById('f-pais').value = v.pais; camposLlenados.push('País');
-  }
-  if (v.lead && !document.getElementById('f-lead').value.trim()) {
-    document.getElementById('f-lead').value = v.lead; camposLlenados.push('ID Lead');
-  }
-  if (v.telefono && !document.getElementById('f-telefono').value.trim()) {
-    document.getElementById('f-telefono').value = v.telefono; camposLlenados.push('Teléfono');
-  }
-  if (camposLlenados.length) {
-    actualizarCompletitud();
-    showToast('✓ ' + nombreCompleto(v) + ' — completé ' + camposLlenados.join(', '));
+// Al escribir el teléfono o el mail: si la persona ya está, completa lo que falta
+function autocompletarAlumna() {
+  var val = function(id) { return (document.getElementById(id).value||'').trim(); };
+  var id = buscarAlumna({ telefono: val('f-telefono'), email: val('f-email') });
+  if (!id) { pintarAlumnaForm(); return; }
+  var d = datosAlumna(id), llenados = [];
+  [['f-nombre','nombre','Nombre'],['f-apellido','apellido','Apellido'],['f-pais','pais','País'],
+   ['f-email','email','Mail'],['f-telefono','telefono','Teléfono']].forEach(function(c) {
+    if (d[c[1]] && !val(c[0])) { document.getElementById(c[0]).value = d[c[1]]; llenados.push(c[2]); }
+  });
+  actualizarCompletitud();
+  if (llenados.length) showToast('✓ ' + nombreCompleto(d) + ' — completé ' + llenados.join(', '));
+}
+
+// Persona que le corresponde al formulario. Al editar una venta, la que ya tenía.
+function alumnaDelForm() {
+  var tel = (document.getElementById('f-telefono').value||'').trim();
+  var mail = (document.getElementById('f-email').value||'').trim();
+  return buscarAlumna({ telefono: tel, email: mail, nombre: document.getElementById('f-nombre').value, apellido: document.getElementById('f-apellido').value }) ||
+    (window._editKey && window._ventaOriginal ? idDeVenta(window._ventaOriginal) : '');
+}
+function pintarAlumnaForm() {
+  var el = document.getElementById('f-alumna');
+  if (!el) return;
+  var tel = (document.getElementById('f-telefono').value||'').trim();
+  var mail = (document.getElementById('f-email').value||'').trim();
+  var id = alumnaDelForm();
+  if (id) {
+    var d = datosAlumna(id), n = d.ventas + d.previos;
+    el.innerHTML = '<strong style="color:var(--accent)">' + id + '</strong> · ' + escHtml(nombreCompleto(d) || 'Sin nombre') +
+      ' <span style="color:var(--text3)">· ' + (d.ventas ? d.ventas + ' venta' + (d.ventas!==1?'s':'') : (n ? 'compró antes' : 'sin compras')) + '</span>';
+  } else if (_telClave(tel) || _mailClave(mail)) {
+    el.innerHTML = '<strong>Persona nueva</strong> <span style="color:var(--text3)">· el ID se crea al guardar</span>';
+  } else {
+    el.innerHTML = '<span style="color:var(--text3)">Sale solo con el teléfono o el mail</span>';
   }
 }
 
@@ -5263,9 +5282,9 @@ function actualizarCompletitud() {
   setLabelPendiente('f-monto',         !parseFloat(document.getElementById('f-monto').value));
   setLabelPendiente('f-pago',          !document.getElementById('f-pago').value);
   setLabelPendiente('f-curso',         !document.getElementById('f-curso').value.trim());
-  setLabelPendiente('f-lead',          !document.getElementById('f-lead').value.trim());
   setLabelPendiente('f-email',         !document.getElementById('f-email').value.trim());
   setLabelPendiente('f-telefono',      !document.getElementById('f-telefono').value.trim());
+  pintarAlumnaForm();
 
   // Pago alumno: obligatorio en Venezuela y Argentina. En los pagos en dólares
   // lo completa el Hub solo (es igual al valor oficial), así que no se pide.
@@ -5615,7 +5634,7 @@ function exportCSV() {
   const search = document.getElementById('fil-search').value;
   const vf = filteredVentas(asesor, mes, pago, search);
   if (!vf.length) { showToast('No hay ventas para exportar'); return; }
-  const headers = ['Fecha','Hora','Asesor','Canal','Monto USD','Monto Local','Forma de pago','Curso','ID Lead','Teléfono','Email','Código'];
+  const headers = ['Fecha','Hora','Asesor','Canal','Monto USD','Monto Local','Forma de pago','Curso','ID alumno','Teléfono','Email','Código'];
   function esc(v) { return String(v||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
   function cell(val, isNum) {
     if (isNum && val !== '' && !isNaN(parseFloat(val))) return '<Cell ss:StyleID="normal"><Data ss:Type="Number">' + parseFloat(val) + '</Data></Cell>';
@@ -5634,7 +5653,7 @@ function exportCSV() {
     xml += '<Row>' +
       cell(v.fecha||'') + cell(hora) + cell(v.asesor||'') + cell(v.canal||'') +
       cell(v.monto||'', true) + cell(v.montoLocal||'') + cell(v.pago||'') +
-      cell(cursoConCombo(v,' + ')||'') + cell(v.lead||'') + cell(v.telefono||'') +
+      cell(cursoConCombo(v,' + ')||'') + cell(idDeVenta(v)) + cell(v.telefono||'') +
       cell(v.email||'') + cell(v.codigo||'') +
     '</Row>\n';
   });
@@ -5693,35 +5712,334 @@ function renderAll() {
   actualizarBadgeParciales();
 }
 
-// ── CRM1: ANALIZADOR DE EXCEL ──
-const KOMMO_TOKEN = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiIsImp0aSI6Ijc1YjNhOTNjNzYwZjQxZWYyYTg1OWIyZmYxMGY4ZGUyMGE5ZjY4N2I0MzlhZmNlZTU4MjkzMzk3YzU5ZTM2ZmQ4MjUwODUwYTQ0NDBkYmY5In0.eyJhdWQiOiI2NTIwZDRjMi01NmZlLTRiZGYtYjgyMC1lMTA0M2U4ZDI5MTkiLCJqdGkiOiI3NWIzYTkzYzc2MGY0MWVmMmE4NTliMmZmMTBmOGRlMjBhOWY2ODdiNDM5YWZjZWU1ODI5MzM5N2M1OWUzNmZkODI1MDg1MGE0NDQwZGJmOSIsImlhdCI6MTc3Njc4NzI1OSwibmJmIjoxNzc2Nzg3MjU5LCJleHAiOjE5MzQ0OTYwMDAsInN1YiI6IjEzNzYxNDA4IiwiZ3JhbnRfdHlwZSI6IiIsImFjY291bnRfaWQiOjI5NzAwMjQ4LCJiYXNlX2RvbWFpbiI6ImtvbW1vLmNvbSIsInZlcnNpb24iOjIsInNjb3BlcyI6WyJwdXNoX25vdGlmaWNhdGlvbnMiLCJmaWxlcyIsImNybSIsImZpbGVzX2RlbGV0ZSIsIm5vdGlmaWNhdGlvbnMiXSwiaGFzaF91dWlkIjoiNzVlZTQ1N2UtMjdlMS00MzBhLTg4YjQtZjJhZTcwMGY0MGQxIiwiYXBpX2RvbWFpbiI6ImFwaS1nLmtvbW1vLmNvbSJ9.mDQekm9QWyoe5_F5G0xYsNHhv0G_P9_TErG6wj08i1-alm3OGmnTr1FwyyzsLWkg8h_SkdditZDtTUmDu7ES1usiCS90XRPFUBY4MvBYbWjBpn2m_qt3x7dVm4Fgycmyzu1_ukckxm9wU08xA5ivyAoTT4gWfzaG5r9pw-Ei3-U_cmSR6qrcPUq-PZZ6ErjNffOZgUHUitcmcC3LatyoQ6wvtfkO8YHQPWobR1VP0kVgqlHjzqnO7yWvopwIsW2YGQPp95CafUzxQB9kuxtffjdF2uX-eqJgkPi7WCFpL1IqQJ3GyJX4WdlIWP4bD-f8SVud5DwHcFPLM0BfBUlhPg';
+// ── CADA PERSONA TIENE SU ID DEL HUB ──
+// Hasta diciembre 2026 las personas se identificaban con el ID de lead del CRM anterior.
+// Ahora cada una tiene un ID propio (CE-7K3M9) en /alumnas/{ID}, con sus teléfonos y mails.
+// Las ventas viejas NO se modifican: conservan su campo `lead` y se enganchan con su persona
+// por ese número, por teléfono o por mail. Las ventas nuevas guardan `alumnaId`.
+var alumnas = {};          // { 'CE-7K3M9': { nombre, apellido, telefono, email, pais, tels, mails, leads, cursos, ... } }
+var _alumnasOk = false;    // true solo si /alumnas se pudo leer. Si no, no se escribe nada ahí.
+var _ixAl = { tel: {}, tel8: {}, mail: {}, lead: {} };
+var _alumnaDeVenta = {};   // clave de venta → ID de la persona
+var _alumnasSinGuardar = {}; // personas armadas a partir de ventas que todavía no están en /alumnas
+var _ID_LETRAS = '23456789BCDFGHJKMNPQRSTVWXYZ'; // sin vocales ni 0/1: no se confunde al dictarlo
 
-const ETAPAS_ALUMNO = new Set(['alumno inscrito','Ventas cerradas del mes','pago Recibido GENERAL',
-  'Acceso a Clase Online Otorgado','Revision administrativa Lista','Consultoría skincare',
-  'Diplomado en microneedling','Diplomado peeling químico','Temas/asesorias Dianela',
-  'Clientes Membresia Lifetime','Temas Administrativos','Errores en plataforma',
-  'Club Coach - Suscrito','En Espera - Mentoria','NO MIGRACIÓN','Conversaciones Dianela',
-  'Falta de Datos','en espera de pago']);
+// Los últimos 9 dígitos alcanzan para reconocer el mismo número escrito con o sin código de país.
+function _telClave(t) { var n = String(t||'').replace(/\D/g,''); return n.length >= 9 ? n.slice(-9) : ''; }
+function _mailClave(m) { m = String(m||'').toLowerCase().trim(); return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m) ? m : ''; }
+function _leadClave(l) { l = String(l||'').trim().replace(/\.0$/,''); return /^\d{6,8}$/.test(l) ? l : ''; }
+
+function _hashId(txt) {
+  var h = 2166136261;
+  for (var i = 0; i < txt.length; i++) { h ^= txt.charCodeAt(i); h = Math.imul(h, 16777619); }
+  h ^= h >>> 16; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); h ^= h >>> 16;
+  h = h >>> 0;
+  var s = '';
+  for (var j = 0; j < 5; j++) { s += _ID_LETRAS[h % _ID_LETRAS.length]; h = Math.floor(h / _ID_LETRAS.length); }
+  return s;
+}
+// El ID sale del teléfono (o del mail): si dos personas del equipo cargan a la misma alumna
+// al mismo tiempo, a las dos les da el mismo ID.
+function _nuevoIdAlumna(d) {
+  var base = _telClave(d.telefono) ? 'T' + _telClave(d.telefono)
+    : _mailClave(d.email) ? 'M' + _mailClave(d.email)
+    : _leadClave(d.lead) ? 'L' + _leadClave(d.lead)
+    : 'V' + (d._key || (d.nombre||'') + (d.apellido||'') + (d.cargado||''));
+  for (var n = 0; ; n++) {
+    var id = 'CE-' + _hashId(base + (n ? '#' + n : ''));
+    if (!alumnas[id]) return id;
+  }
+}
+
+function _indexarAlumna(id) {
+  var a = alumnas[id];
+  if (!a) return;
+  (a.tels||[]).concat(a.telefono||[]).forEach(function(t) {
+    var k = _telClave(t); if (!k) return;
+    if (!_ixAl.tel[k]) _ixAl.tel[k] = id;
+    var k8 = k.slice(-8);
+    // Con 8 dígitos puede haber dos personas distintas: en ese caso no se adivina
+    if (_ixAl.tel8[k8] === undefined) _ixAl.tel8[k8] = id;
+    else if (_ixAl.tel8[k8] !== id) _ixAl.tel8[k8] = '';
+  });
+  (a.mails||[]).concat(a.email||[]).forEach(function(m) { var k = _mailClave(m); if (k && !_ixAl.mail[k]) _ixAl.mail[k] = id; });
+  (a.leads||[]).forEach(function(l) { var k = _leadClave(l); if (k && !_ixAl.lead[k]) _ixAl.lead[k] = id; });
+}
+
+// ¿Quién es esta persona? Acepta { alumnaId, lead, telefono, email, nombre, apellido } y devuelve su ID, o '' si no está.
+function buscarAlumna(d) {
+  if (!d) return '';
+  if (d.alumnaId && alumnas[d.alumnaId]) return d.alumnaId;
+  var l = _leadClave(d.lead);
+  if (l && _ixAl.lead[l]) return _ixAl.lead[l];
+  var t = _telClave(d.telefono);
+  if (t && _ixAl.tel[t]) return _ixAl.tel[t];
+  var crudo = String(d.telefono||'').replace(/\D/g,'');
+  if (crudo.length === 8 && _ixAl.tel8[crudo]) return _ixAl.tel8[crudo];
+  var m = _mailClave(d.email);
+  if (m && _ixAl.mail[m]) {
+    // Solo coincide el mail: si el teléfono y el nombre son de otra persona, es un mail mal copiado
+    var a = alumnas[_ixAl.mail[m]] || {};
+    if (t && (a.tels||[]).length && !_compartenNombre(a, d)) return '';
+    return _ixAl.mail[m];
+  }
+  return '';
+}
+function _compartenNombre(a, b) {
+  function palabras(x) { return _qn((x.nombre||'') + ' ' + (x.apellido||'')).split(/[^a-z]+/).filter(function(w){ return w.length >= 3; }); }
+  var pa = palabras(a), pb = palabras(b);
+  if (!pa.length || !pb.length) return true;
+  return pa.some(function(w){ return pb.indexOf(w) !== -1; });
+}
+
+// Suma a la ficha lo que todavía no tiene. Nunca pisa un dato cargado. Devuelve true si cambió algo.
+function _sumarAlumna(a, d) {
+  var cambio = false;
+  ['nombre','apellido','telefono','email','pais'].forEach(function(c) {
+    if (!a[c] && d[c]) { a[c] = d[c]; cambio = true; }
+  });
+  function sumar(lista, valores, clave) {
+    valores.forEach(function(x) {
+      var k = clave(x);
+      if (!k) return;
+      a[lista] = a[lista] || [];
+      if (a[lista].some(function(y){ return clave(y) === k; })) return;
+      a[lista].push(x); cambio = true;
+    });
+  }
+  sumar('tels',  (d.tels||[]).concat(d.telefono||[]), _telClave);
+  sumar('mails', (d.mails||[]).concat(d.email||[]).map(_mailClave), _mailClave);
+  sumar('leads', (d.leads||[]).concat(d.lead||[]).map(_leadClave), _leadClave);
+  sumar('cursos', d.cursos||[], _qn);
+  ['pagoPrevio','fechaPrevia','realizados'].forEach(function(c) {
+    if (!a[c] && d[c]) { a[c] = d[c]; cambio = true; }
+  });
+  return cambio;
+}
+
+async function loadAlumnas() {
+  try {
+    var r = await _fbFetch('/alumnas', undefined, 'GET');
+    if (!r.ok) { _alumnasOk = false; return; }
+    alumnas = (await r.json()) || {};
+    _alumnasOk = true;
+  } catch(e) { _alumnasOk = false; }
+}
+
+// Engancha cada venta con su persona. Si la persona no existe, le arma la ficha con los datos de la venta.
+// No escribe nada en las ventas.
+function resolverVentas() {
+  _ixAl = { tel: {}, tel8: {}, mail: {}, lead: {} };
+  _alumnaDeVenta = {};
+  Object.keys(alumnas).forEach(_indexarAlumna);
+  ventas.slice().sort(function(a,b){ return (a.cargado||'').localeCompare(b.cargado||''); }).forEach(function(v) {
+    var id = buscarAlumna(v);
+    if (!id) {
+      id = v.alumnaId || _nuevoIdAlumna(v);
+      alumnas[id] = { nombre: '', fuente: 'hub', alta: v.fecha || '' };
+      _alumnasSinGuardar[id] = true;
+    }
+    _sumarAlumna(alumnas[id], v);
+    _indexarAlumna(id);
+    _alumnaDeVenta[v._key] = id;
+  });
+}
+
+// Las personas armadas desde ventas se guardan una sola vez. Solo agrega: no pisa fichas que ya existen.
+async function guardarAlumnasNuevas() {
+  if (!_alumnasOk) return;
+  var ids = Object.keys(_alumnasSinGuardar);
+  if (!ids.length) return;
+  _alumnasSinGuardar = {};
+  var lote = {};
+  ids.forEach(function(id) { lote[id] = alumnas[id]; });
+  if (!(await dbPatch('/alumnas', lote))) ids.forEach(function(id) { _alumnasSinGuardar[id] = true; });
+}
+
+// Al guardar una venta: encuentra a la persona o le crea su ID, y deja la ficha al día.
+// idActual = persona que ya tenía la venta que se está editando: corregirle el teléfono o el mail no le cambia el ID.
+function asignarAlumna(d, idActual) {
+  var id = '';
+  if (idActual && alumnas[idActual]) {
+    var t = _telClave(d.telefono), m = _mailClave(d.email), otra = buscarAlumna({ telefono: d.telefono, email: d.email, nombre: d.nombre, apellido: d.apellido });
+    var esLaMisma = !otra || (t && _ixAl.tel[t] === idActual) || (m && _ixAl.mail[m] === idActual);
+    id = esLaMisma ? idActual : otra;
+  } else {
+    id = buscarAlumna(d);
+  }
+  var cambio = false;
+  if (!id) {
+    id = _nuevoIdAlumna(d);
+    alumnas[id] = { nombre: '', fuente: 'hub', alta: d.fecha || '' };
+    cambio = true;
+  }
+  if (_sumarAlumna(alumnas[id], d)) cambio = true;
+  _indexarAlumna(id);
+  if (cambio && _alumnasOk) {
+    var lote = {}; lote[id] = alumnas[id];
+    dbPatch('/alumnas', lote).catch(function(){});
+  }
+  return id;
+}
+
+function idDeVenta(v) { return (v && (_alumnaDeVenta[v._key] || v.alumnaId)) || ''; }
+
+// El ID en las tablas: se toca y abre la ficha de esa persona dentro del Hub.
+function idAlumnaHTML(v) {
+  var id = idDeVenta(v);
+  if (!id) return '<span style="color:var(--text3)">—</span>';
+  return '<a href="#" onclick="event.preventDefault();event.stopPropagation();abrirFichaAlumna(\'' + id + '\')" title="Ver ficha" style="color:var(--accent);font-weight:600;text-decoration:none;white-space:nowrap">' + id + '</a>';
+}
+function abrirFichaAlumna(id) {
+  var u = USUARIOS_CONFIG[usuarioActual];
+  if (u && (u.secciones||[]).indexOf('clientes') === -1) { showToast('Tu usuario no tiene acceso a Alumnos'); return; }
+  switchTab('clientes');
+  clienteDetalle = id;
+  renderClientes();
+}
+
+// Buscador de ventas: curso, nombre, mail, teléfono o ID (también encuentra por el ID viejo).
+function ventaCoincide(v, q) {
+  q = _qn(q);
+  if (!q) return true;
+  var texto = _qn([cursoConCombo(v), v.nombre, v.apellido, v.email, idDeVenta(v), v.lead].join(' '));
+  if (texto.indexOf(q) !== -1) return true;
+  var num = q.replace(/\D/g,'');
+  return num.length >= 4 && !/[a-z]/.test(q) && String(v.telefono||'').replace(/\D/g,'').indexOf(num) !== -1;
+}
+
+// Últimos datos conocidos de una persona: manda la venta más reciente y completa la ficha.
+function datosAlumna(id) {
+  var a = alumnas[id] || {}, d = {};
+  var suyas = ventas.filter(function(v){ return _alumnaDeVenta[v._key] === id; }); // vienen de la más nueva a la más vieja
+  ['nombre','apellido','telefono','email','pais','canal'].forEach(function(c) {
+    var v = suyas.find(function(x){ return x[c]; });
+    d[c] = (v && v[c]) || a[c] || '';
+  });
+  // Ventas viejas con el nombre completo en un solo campo
+  if (!d.apellido && /\s/.test(d.nombre.trim())) {
+    var p = d.nombre.trim().split(/\s+/); d.nombre = p[0]; d.apellido = p.slice(1).join(' ');
+  }
+  d.ventas = suyas.length;
+  d.previos = (a.cursos||[]).length;
+  return d;
+}
+
+// ── CARGAR ALUMNOS DESDE UN ARCHIVO (Configuración, solo administradores) ──
+// Suma personas con sus compras anteriores. No crea ventas: no cambia la facturación ni las comisiones.
+var _cargaAlumnas = null;
+function renderCargaAlumnas() {
+  var wrap = document.getElementById('carga-alumnas-wrap');
+  if (!wrap) return;
+  if (!_fbUser || !esAdminEmail(_fbUser.email)) { wrap.innerHTML = ''; return; }
+  var ids = Object.keys(alumnas), conVentas = {};
+  Object.keys(_alumnaDeVenta).forEach(function(k){ conVentas[_alumnaDeVenta[k]] = 1; });
+  wrap.innerHTML = '<div style="border-top:1px solid var(--border);padding-top:20px">' +
+    '<div style="font-size:13px;font-weight:700;margin-bottom:4px">Base de alumnos</div>' +
+    '<div style="font-size:12px;color:var(--text3);margin-bottom:12px">' + ids.length.toLocaleString('es-AR') + ' personas con ID · ' +
+      Object.keys(conVentas).length.toLocaleString('es-AR') + ' con ventas en el Hub</div>' +
+    (_alumnasOk
+      ? '<button class="btn btn-ghost" onclick="document.getElementById(\'carga-alumnas-file\').click()">Cargar alumnos desde archivo</button>' +
+        '<input type="file" id="carga-alumnas-file" accept=".json" style="display:none" onchange="leerArchivoAlumnas(this)">'
+      : '<div style="font-size:12px;color:var(--danger)">Falta habilitar /alumnas en las reglas de Firebase. Hasta entonces los IDs se ven, pero no se guardan.</div>') +
+    '<div id="carga-alumnas-estado" style="font-size:12px;margin-top:10px"></div></div>';
+}
+function _alumnaDelArchivo(d) {
+  var i, id, listas = [['leads','lead'],['tels','telefono'],['mails','email']];
+  for (i = 0; i < listas.length; i++) {
+    var vals = d[listas[i][0]] || [];
+    for (var j = 0; j < vals.length; j++) { var q = {}; q[listas[i][1]] = vals[j]; id = buscarAlumna(q); if (id) return id; }
+  }
+  return '';
+}
+async function leerArchivoAlumnas(input) {
+  var est = document.getElementById('carga-alumnas-estado');
+  try {
+    var datos = JSON.parse(await input.files[0].text());
+    if (!datos || datos.tipo !== 'alumnas-hub' || !Array.isArray(datos.alumnas)) throw new Error('el archivo no es una lista de alumnos del Hub');
+    _cargaAlumnas = datos.alumnas;
+    var yaEstan = _cargaAlumnas.filter(function(d){ return _alumnaDelArchivo(d); }).length;
+    est.innerHTML = '<div style="margin-bottom:8px">El archivo trae <strong>' + _cargaAlumnas.length + '</strong> personas: <strong>' + (_cargaAlumnas.length - yaEstan) + '</strong> nuevas y <strong>' + yaEstan + '</strong> que ya están (se les suman las compras anteriores). No se toca ninguna venta.</div>' +
+      '<button class="btn btn-accent" id="btn-carga-alumnas" onclick="confirmarCargaAlumnas()">Cargar</button>';
+  } catch(e) { _cargaAlumnas = null; est.textContent = 'No se pudo leer: ' + e.message; }
+  input.value = '';
+}
+async function confirmarCargaAlumnas() {
+  if (!_cargaAlumnas || !_alumnasOk) return;
+  var btn = document.getElementById('btn-carga-alumnas'), est = document.getElementById('carga-alumnas-estado');
+  if (btn) btn.disabled = true;
+  var tocadas = {};
+  _cargaAlumnas.forEach(function(d) {
+    var id = _alumnaDelArchivo(d);
+    if (!id) {
+      id = _nuevoIdAlumna(d);
+      alumnas[id] = { nombre: '', fuente: d.fuente || 'archivo' };
+      tocadas[id] = true;
+    }
+    if (_sumarAlumna(alumnas[id], d)) tocadas[id] = true;
+    _indexarAlumna(id);
+  });
+  var ids = Object.keys(tocadas), ok = 0;
+  for (var i = 0; i < ids.length; i += 500) {
+    var lote = {};
+    ids.slice(i, i + 500).forEach(function(id){ lote[id] = alumnas[id]; });
+    if (!(await dbPatch('/alumnas', lote))) {
+      est.innerHTML = '<span style="color:var(--danger)">Se cortó en ' + ok + ' de ' + ids.length + ' (' + escHtml(_fbLastError) + '). Podés cargar el mismo archivo de nuevo: no se duplica nada.</span>';
+      return;
+    }
+    ok += Object.keys(lote).length;
+    est.textContent = 'Guardando ' + ok + ' de ' + ids.length + '…';
+  }
+  _cargaAlumnas = null;
+  _alumnasSinGuardar = Object.keys(_alumnasSinGuardar).reduce(function(o,id){ if (!tocadas[id]) o[id] = true; return o; }, {});
+  await guardarAlumnasNuevas();
+  renderCargaAlumnas();
+  document.getElementById('carga-alumnas-estado').textContent = '✓ Listo: ' + ok + ' fichas guardadas.';
+}
+
+// Muchas ventas viejas tienen como nota un enlace al chat de Kommo, que ya no se usa.
+// El dato sigue guardado en la venta; acá solo se deja de mostrar y de enviar.
+function notaVisible(v) {
+  return String((v && v.nota) || '').replace(/https?:\/\/\S*\bkommo\.com\S*/gi, '').replace(/\s+/g, ' ').trim();
+}
 
 // ── ANÁLISIS CLIENTES ──
 var clienteDetalle = null; // string key del cliente en detalle, o null
 var _clientesArr = [];
+var _clientesTope = 150, _clientesFiltros = '';
 
 function _buildClienteMap() {
   var map = {};
+  function ficha(id) {
+    var a = alumnas[id] || {};
+    return map[id] = { _key: id, id: id, email:'', nombre:'', apellido:'', pais:'', telefono:'', asesor:'', ventas: [],
+      cursos: a.cursos||[], pagoPrevio: a.pagoPrevio||'', fechaPrevia: a.fechaPrevia||'', realizados: a.realizados||'',
+      buscar: [].concat(a.tels||[], a.mails||[], a.leads||[]).join(' ') };
+  }
   ventas.forEach(function(v) {
-    var key = (v.email||'').toLowerCase().trim() || ('noemail_' + (v.lead||v._key));
-    if (!map[key]) map[key] = { _key: key, email: v.email||'', nombre: v.nombre||'', apellido: v.apellido||'', pais: v.pais||'', lead: v.lead||'', telefono: v.telefono||'', asesor: v.asesor||'', ventas: [] };
-    map[key].ventas.push(v);
-    if (!map[key].nombre && v.nombre) map[key].nombre = v.nombre;
-    if (!map[key].apellido && v.apellido) map[key].apellido = v.apellido;
-    if (!map[key].pais && v.pais) map[key].pais = v.pais;
-    if (!map[key].lead && v.lead) map[key].lead = v.lead;
-    if (!map[key].telefono && v.telefono) map[key].telefono = v.telefono;
-    if (!map[key].asesor && v.asesor) map[key].asesor = v.asesor;
+    var id = _alumnaDeVenta[v._key] || v.alumnaId || v._key;
+    var cl = map[id] || ficha(id);
+    cl.ventas.push(v);
+    ['nombre','apellido','pais','telefono','email','asesor'].forEach(function(c) { if (!cl[c] && v[c]) cl[c] = v[c]; });
+  });
+  // Personas sin ventas en el Hub pero con compras anteriores
+  Object.keys(alumnas).forEach(function(id) { if (!map[id] && (alumnas[id].cursos||[]).length) ficha(id); });
+  Object.keys(map).forEach(function(id) {
+    var a = alumnas[id]; if (!a) return;
+    ['nombre','apellido','pais','telefono','email'].forEach(function(c) { if (!map[id][c] && a[c]) map[id][c] = a[c]; });
+    // Una compra anterior que ya figura como venta en el Hub no se cuenta dos veces
+    if (map[id].ventas.length && map[id].cursos.length) {
+      var enVentas = map[id].ventas.reduce(function(acc,v){ return acc.concat(cursosDeVenta(v)); }, []).map(_cursoCatalogo);
+      map[id].cursos = map[id].cursos.filter(function(c){ return enVentas.indexOf(_cursoCatalogo(c)) === -1; });
+    }
   });
   return map;
 }
+
+// Cursos de las compras anteriores, con el nombre del catálogo cuando se reconoce
+var _cursoCache = {};
+function _cursoCatalogo(c) { return _cursoCache[c] || (_cursoCache[c] = _normalizarCurso(c)); }
+function _cursosPrevios(cl) { return (cl.cursos||[]).map(_cursoCatalogo); }
 
 function fillClientesFilters() {
   var MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
@@ -5733,7 +6051,7 @@ function fillClientesFilters() {
     if (cur && cur !== 'all' && vals.indexOf(cur) >= 0) el.value = cur;
   }
   fillSel('fil-cl-asesor', Array.from(new Set(ventas.map(function(v){return v.asesor||'';}).filter(Boolean))).sort(), 'Todos los asesores');
-  fillSel('fil-cl-pais',   Array.from(new Set(ventas.map(function(v){return v.pais||'';}).filter(Boolean))).sort(), 'Todos los países');
+  fillSel('fil-cl-pais',   Array.from(new Set(ventas.concat(Object.values(alumnas)).map(function(v){return v.pais||'';}).filter(Boolean))).sort(), 'Todos los países');
   fillSel('fil-cl-pago',   Array.from(new Set(ventas.map(function(v){return v.pago||'';}).filter(Boolean))).sort(), 'Todas las formas de pago');
   fillSel('fil-cl-curso',  Array.from(new Set(ventas.reduce(function(acc,v){ return acc.concat(cursosDeVenta(v)); }, []))).sort(), 'Todos los cursos');
   var meses = Array.from(new Set(ventas.map(function(v){return v.fecha?v.fecha.substring(0,7):'';}).filter(Boolean))).sort().reverse();
@@ -5779,20 +6097,32 @@ function renderClientes() {
   var filPago  = ((document.getElementById('fil-cl-pago')||{}).value)||'all';
   var filCurso = ((document.getElementById('fil-cl-curso')||{}).value)||'all';
   var filMes   = ((document.getElementById('fil-cl-mes')||{}).value)||'all';
+  var filOrig  = ((document.getElementById('fil-cl-origen')||{}).value)||'all';
 
   _clientesArr = Object.values(map).filter(function(cl) {
-    if (search && !(cl.email+cl.nombre+(cl.lead||'')).toLowerCase().includes(search)) return false;
+    if (search) {
+      var num = search.replace(/\D/g,'');
+      var texto = _qn([cl.email, cl.nombre, cl.apellido, cl.id, cl.buscar].join(' '));
+      var porNum = num.length >= 4 && !/[a-z]/i.test(search) && (cl.telefono + ' ' + cl.buscar).replace(/[^\d ]/g,'').includes(num);
+      if (!texto.includes(_qn(search)) && !porNum) return false;
+    }
+    if (filOrig === 'hub' && !cl.ventas.length) return false;
+    if (filOrig === 'previas' && cl.ventas.length) return false;
     if (filPais !== 'all' && (cl.pais||'') !== filPais) return false;
     if (filAs   !== 'all' && !cl.ventas.some(function(v){ return v.asesor === filAs; })) return false;
     if (filPago !== 'all' && !cl.ventas.some(function(v){ return v.pago === filPago; })) return false;
-    if (filCurso!== 'all' && !cl.ventas.some(function(v){ return cursosDeVenta(v).indexOf(filCurso) !== -1; })) return false;
+    if (filCurso!== 'all' && !cl.ventas.some(function(v){ return cursosDeVenta(v).indexOf(filCurso) !== -1; }) && _cursosPrevios(cl).indexOf(filCurso) === -1) return false;
     if (filMes  !== 'all' && !cl.ventas.some(function(v){ return (v.fecha||'').startsWith(filMes); })) return false;
     return true;
-  }).sort(function(a,b){ return b.ventas.length - a.ventas.length; });
+  }).sort(function(a,b){ return b.ventas.length - a.ventas.length || b.cursos.length - a.cursos.length; });
+
+  // Son miles de personas: se dibujan de a 150 para que la pantalla no se trabe
+  var claveFiltros = [search,filAs,filPais,filPago,filCurso,filMes,filOrig].join('|');
+  if (claveFiltros !== _clientesFiltros) { _clientesFiltros = claveFiltros; _clientesTope = 150; }
 
   // Actualizar título con contador
   var tit = document.getElementById('clientes-title');
-  if (tit) tit.textContent = 'Alumnos' + (_clientesArr.length ? ' — ' + _clientesArr.length : '');
+  if (tit) tit.textContent = 'Alumnos' + (_clientesArr.length ? ' — ' + _clientesArr.length.toLocaleString('es-AR') : '');
 
   if (!_clientesArr.length) { body.innerHTML = '<div class="empty-state">Sin alumnos con esos filtros</div>'; return; }
 
@@ -5803,46 +6133,51 @@ function renderClientes() {
     '<div style="overflow-x:auto"><div style="min-width:760px">' +
     '<div style="display:grid;grid-template-columns:' + COLS + ';padding:9px 18px;gap:8px;background:var(--surface2);border-bottom:1.5px solid var(--border)">' +
       '<span style="' + HS + '">Alumno</span>' +
-      '<span style="' + HS + '">ID Kommo</span>' +
+      '<span style="' + HS + '">ID</span>' +
       '<span style="' + HS + '">País</span>' +
       '<span style="' + HS + '">Cursos</span>' +
       '<span style="' + HS + '">Asesor</span>' +
       '<span style="' + HS + '">Última</span>' +
       '<span style="' + HS + ';text-align:right">Total</span>' +
     '</div>' +
-    _clientesArr.map(function(cl, idx) {
+    _clientesArr.slice(0, _clientesTope).map(function(cl, idx) {
       var total = cl.ventas.reduce(function(s,v){ return s+parseFloat(v.monto||0); },0);
       var fechas = cl.ventas.map(function(v){return v.fecha||'';}).filter(Boolean).sort();
-      var ultima = fechas[fechas.length-1]||'';
+      var ultima = fechas[fechas.length-1]||cl.fechaPrevia||'';
       var ultimaCorta = ultima ? ultima.split('-').slice(-2).reverse().join('/') : '—';
-      var cursos = Array.from(new Set(cl.ventas.reduce(function(acc,v){ return acc.concat(cursosDeVenta(v)); }, [])));
+      var cursos = Array.from(new Set(cl.ventas.reduce(function(acc,v){ return acc.concat(cursosDeVenta(v)); }, []).concat(cl.cursos)));
       var ini = (cl.nombre||cl.email||'?').charAt(0).toUpperCase();
       var asCount = {}; cl.ventas.forEach(function(v){ if(v.asesor) asCount[v.asesor]=(asCount[v.asesor]||0)+1; });
       var asesores = Object.keys(asCount).sort(function(a,b){ return asCount[b]-asCount[a]; });
-      var isLast = idx === _clientesArr.length - 1;
+      var isLast = idx === Math.min(_clientesArr.length, _clientesTope) - 1;
       return '<div style="display:grid;grid-template-columns:' + COLS + ';padding:10px 18px;gap:8px;' + (isLast?'':'border-bottom:1px solid var(--border);') + 'cursor:pointer;align-items:center;transition:background 0.12s" onmouseenter="this.style.background=\'rgba(182,31,58,0.04)\'" onmouseleave="this.style.background=\'\'" onclick="verCliente(' + idx + ')">' +
         '<div style="display:flex;align-items:center;gap:10px;min-width:0">' +
           '<div style="width:32px;height:32px;border-radius:50%;background:var(--accent-light);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:var(--accent);flex-shrink:0">' + ini + '</div>' +
           '<div style="min-width:0">' +
-            '<div style="font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (cl.apellido ? (cl.nombre||'') + ' ' + cl.apellido : (cl.nombre||'Sin nombre')) + '</div>' +
-            '<div style="font-size:11px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (cl.email||'—') + '</div>' +
+            '<div style="font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escHtml(nombreCompleto(cl)||'Sin nombre') + '</div>' +
+            '<div style="font-size:11px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escHtml(cl.email||cl.telefono||'—') + '</div>' +
           '</div>' +
         '</div>' +
-        '<div style="font-size:11px;font-weight:600">' + (cl.lead ? '<a href="https://coachestetico.kommo.com/leads/detail/' + cl.lead + '" target="_blank" onclick="event.stopPropagation()" style="color:var(--accent);text-decoration:none">' + cl.lead + ' ↗</a>' : '<span style="color:var(--text3)">—</span>') + '</div>' +
-        '<div style="font-size:12px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (cl.pais||'—') + '</div>' +
+        '<div style="font-size:11px;font-weight:600;color:var(--accent);white-space:nowrap">' + cl.id + '</div>' +
+        '<div style="font-size:12px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escHtml(cl.pais||'—') + '</div>' +
         '<div style="display:flex;flex-wrap:wrap;gap:3px;align-items:center">' +
-          cursos.slice(0,2).map(function(cu){ return '<span style="font-size:10px;background:var(--accent-light);color:var(--accent);border-radius:20px;padding:2px 7px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block" title="' + cu.replace(/"/g,'&quot;') + '">' + cu + '</span>'; }).join('') +
+          cursos.slice(0,2).map(function(cu){ return '<span style="font-size:10px;background:var(--accent-light);color:var(--accent);border-radius:20px;padding:2px 7px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block" title="' + escHtml(cu) + '">' + escHtml(cu) + '</span>'; }).join('') +
           (cursos.length > 2 ? '<span style="font-size:10px;color:var(--text3);padding:2px 3px">+' + (cursos.length-2) + '</span>' : '') +
         '</div>' +
         '<div style="display:flex;flex-wrap:wrap;gap:3px">' + asesores.map(function(a){ return '<span class="badge badge-'+a.toLowerCase()+'" style="font-size:10px;padding:2px 7px">'+a+'</span>'; }).join('') + '</div>' +
         '<div style="font-size:12px;color:var(--text3);white-space:nowrap">' + ultimaCorta + '</div>' +
         '<div style="text-align:right">' +
-          '<div style="font-size:14px;font-weight:800;color:var(--accent)">$' + total.toLocaleString('en-US',{minimumFractionDigits:0}) + '</div>' +
+          (cl.ventas.length
+            ? '<div style="font-size:14px;font-weight:800;color:var(--accent)">$' + total.toLocaleString('en-US',{minimumFractionDigits:0}) + '</div>'
+            : '<div style="font-size:11px;color:var(--text3)">Compró antes</div>') +
           '<div style="font-size:10px;color:var(--text3)">' + cursos.length + ' curso' + (cursos.length!==1?'s':'') + '</div>' +
         '</div>' +
       '</div>';
     }).join('') +
-    '</div></div></div>';
+    '</div></div></div>' +
+    (_clientesArr.length > _clientesTope
+      ? '<div style="text-align:center;margin-top:14px"><button class="btn btn-ghost" onclick="_clientesTope+=300;renderClientes()">Mostrar más (' + (_clientesArr.length - _clientesTope).toLocaleString('es-AR') + ' sin mostrar)</button></div>'
+      : '');
 }
 
 function _renderClienteDetalle(cl, body) {
@@ -5851,12 +6186,13 @@ function _renderClienteDetalle(cl, body) {
   var ventasOrd = cl.ventas.slice().sort(function(a,b){ return (b.cargado||b.fecha||'').localeCompare(a.cargado||a.fecha||''); });
   var fechas = cl.ventas.map(function(v){return v.fecha||'';}).filter(Boolean).sort();
   var primeraCompra = fechas[0]||'';
-  var ultimaCompra = fechas[fechas.length-1]||'';
+  var ultimaCompra = fechas[fechas.length-1]||cl.fechaPrevia||'';
   // Cursos comprados (normalizados, sin acentos/mayúsculas) — una venta combo suma sus 2 cursos
   var cursosBought = new Set();
   cl.ventas.forEach(function(v){
     cursosDeVenta(v).forEach(function(c){ cursosBought.add(_qn(c)); });
   });
+  _cursosPrevios(cl).forEach(function(c){ cursosBought.add(_qn(c)); });
   // Los títulos de plantillas suelen terminar en "– Info completa" — sacarlo antes de comparar.
   // Match por prefijo: "Anatomía del HIFU" (plantilla) debe matchear
   // "Anatomía del HIFU: Más que un equipo" (nombre oficial en la venta).
@@ -5889,11 +6225,12 @@ function _renderClienteDetalle(cl, body) {
       '<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">' +
         '<div style="width:54px;height:54px;border-radius:50%;background:var(--accent-light);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;color:var(--accent);flex-shrink:0">' + ini + '</div>' +
         '<div style="flex:1;min-width:180px">' +
-          '<div style="font-size:21px;font-weight:700;color:var(--text)">' + (cl.apellido ? (cl.nombre||'') + ' ' + cl.apellido : (cl.nombre||'Sin nombre')) + '</div>' +
+          '<div style="font-size:21px;font-weight:700;color:var(--text)">' + escHtml(nombreCompleto(cl)||'Sin nombre') + '</div>' +
           '<div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:6px;align-items:center">' +
-            (cl.email ? '<span style="font-size:12px;color:var(--text3)">' + cl.email + '</span>' : '') +
-            (cl.pais ? '<span style="font-size:11px;background:var(--surface2);color:var(--text2);border-radius:20px;padding:2px 10px">' + cl.pais + '</span>' : '') +
-            (cl.lead ? '<a href="https://coachestetico.kommo.com/leads/detail/'+cl.lead+'" target="_blank" style="font-size:11px;background:var(--accent-light);color:var(--accent);border-radius:20px;padding:2px 10px;text-decoration:none;font-weight:600">Lead '+cl.lead+' ↗</a>' : '') +
+            (cl.email ? '<span style="font-size:12px;color:var(--text3)">' + escHtml(cl.email) + '</span>' : '') +
+            (cl.telefono ? '<span style="font-size:12px;color:var(--text3)">' + escHtml(cl.telefono) + '</span>' : '') +
+            (cl.pais ? '<span style="font-size:11px;background:var(--surface2);color:var(--text2);border-radius:20px;padding:2px 10px">' + escHtml(cl.pais) + '</span>' : '') +
+            '<span style="font-size:11px;background:var(--accent-light);color:var(--accent);border-radius:20px;padding:2px 10px;font-weight:600">' + cl.id + '</span>' +
           '</div>' +
         '</div>' +
         '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
@@ -5928,6 +6265,7 @@ function _renderClienteDetalle(cl, body) {
       // ── Historial de compras ──
       '<div style="background:rgba(255,255,255,0.92);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px 22px;box-shadow:var(--shadow)">' +
         '<div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:14px">Historial de compras</div>' +
+        (!ventasOrd.length && !cl.cursos.length ? '<div style="font-size:13px;color:var(--text3)">Sin compras registradas</div>' : '') +
         ventasOrd.map(function(v, i) {
           var fechaCorta = v.fecha ? v.fecha.split('-').slice(-2).reverse().join('/') : '—';
           var hora = v.cargado ? new Date(v.cargado).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}) : '';
@@ -5952,7 +6290,7 @@ function _renderClienteDetalle(cl, body) {
                 '<span class="badge badge-' + (v.asesor||'').toLowerCase() + '" style="font-size:10px;padding:1px 7px">' + (v.asesor||'—') + '</span>' +
               '</div>' +
               (v.montoLocal ? '<div style="font-size:11px;color:var(--text3);margin-top:3px">' + v.montoLocal + '</div>' : '') +
-              (v.nota ? '<div style="font-size:11px;color:var(--text3);font-style:italic;margin-top:3px">📝 ' + (v.nota.length>60?v.nota.substring(0,60)+'…':v.nota) + '</div>' : '') +
+              (notaVisible(v) ? '<div style="font-size:11px;color:var(--text3);font-style:italic;margin-top:3px">📝 ' + escHtml(notaVisible(v).length>60?notaVisible(v).substring(0,60)+'…':notaVisible(v)) + '</div>' : '') +
             '</div>' +
             '<div style="flex-shrink:0;text-align:right">' +
               '<div style="font-size:15px;font-weight:700;color:var(--accent)">$' + parseFloat(v.monto||0).toLocaleString('en-US',{minimumFractionDigits:2}) + '</div>' +
@@ -5960,6 +6298,16 @@ function _renderClienteDetalle(cl, body) {
             '</div>' +
           '</div>';
         }).join('') +
+        // ── Compras anteriores al Hub ──
+        (cl.cursos.length ?
+          '<div style="' + (ventasOrd.length ? 'margin-top:18px;padding-top:16px;border-top:1px solid var(--border)' : '') + '">' +
+            '<div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:10px">Compras anteriores</div>' +
+            cl.cursos.map(function(c){ return '<div style="font-size:13px;font-weight:600;color:var(--text);padding:5px 0">' + escHtml(c) + '</div>'; }).join('') +
+            (cl.realizados ? '<div style="font-size:12px;color:var(--text2);margin-top:8px;white-space:pre-line">' + escHtml(cl.realizados) + '</div>' : '') +
+            '<div style="font-size:11px;color:var(--text3);margin-top:8px">' +
+              (cl.fechaPrevia ? 'Última compra: ' + cl.fechaPrevia.split('-').reverse().join('/') + ' · ' : '') +
+              (cl.pagoPrevio ? 'Pagó con ' + escHtml(cl.pagoPrevio) + ' · ' : '') + 'Sin monto registrado, no suma a la facturación</div>' +
+          '</div>' : '') +
       '</div>' +
 
       // ── Columna derecha ──
@@ -5968,6 +6316,7 @@ function _renderClienteDetalle(cl, body) {
         // Formas de pago
         '<div style="background:rgba(255,255,255,0.92);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px 20px;box-shadow:var(--shadow)">' +
           '<div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:12px">Forma de pago</div>' +
+          (ventasOrd.length ? '' : '<div style="font-size:12px;color:var(--text3)">' + escHtml(cl.pagoPrevio || 'Sin datos') + '</div>') +
           Object.entries(pagoCount).sort(function(a,b){return b[1]-a[1];}).map(function(kv){
             return '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px">' +
               '<span style="font-size:12px;color:var(--text2)">' + kv[0] + '</span>' +
@@ -6008,10 +6357,11 @@ function editarCliente(clKey) {
   document.getElementById('ec-nombre').value    = cl.nombre   || '';
   document.getElementById('ec-apellido').value  = cl.apellido || '';
   document.getElementById('ec-email').value     = cl.email    || '';
-  document.getElementById('ec-lead').value      = cl.lead     || '';
+  document.getElementById('ec-id').textContent  = cl.id;
   document.getElementById('ec-telefono').value  = cl.telefono || '';
   var aseSel = document.getElementById('ec-asesor');
-  if (aseSel) aseSel.value = cl.asesor || '';
+  var asesores = new Set(cl.ventas.map(function(v){ return v.asesor||''; }));
+  if (aseSel) aseSel.value = asesores.size > 1 ? '' : (cl.asesor || ''); // con varios asesores no se toca: cada venta es de quien la hizo
   window._editandoClienteKey = clKey;
   document.getElementById('modal-editar-cliente').classList.add('show');
 }
@@ -6026,47 +6376,40 @@ async function guardarEdicionCliente() {
   var nuevoNombre   = (document.getElementById('ec-nombre').value   || '').trim();
   var nuevoApellido = (document.getElementById('ec-apellido').value || '').trim();
   var nuevoEmail    = (document.getElementById('ec-email').value    || '').trim().toLowerCase();
-  var nuevoLead     = (document.getElementById('ec-lead').value     || '').trim();
   var nuevoTelefono = (document.getElementById('ec-telefono').value || '').trim();
   var nuevoAsesor   = (document.getElementById('ec-asesor').value   || '').trim();
 
-  if (!nuevoNombre || !nuevoEmail) { showToast('Nombre y email son obligatorios'); return; }
+  if (!nuevoNombre || (!nuevoEmail && !nuevoTelefono)) { showToast('Hace falta el nombre y un email o teléfono'); return; }
 
   var btn = document.getElementById('ec-save-btn');
   if (btn) { btn.disabled = true; btn.textContent = 'Guardando…'; }
 
-  var promises = cl.ventas.map(function(v) {
-    var updated = Object.assign({}, v);
-    updated.nombre    = nuevoNombre;
-    updated.apellido  = nuevoApellido;
-    updated.email     = nuevoEmail;
-    updated.lead      = nuevoLead;
-    updated.telefono  = nuevoTelefono;
-    if (nuevoAsesor) updated.asesor = nuevoAsesor;
-    delete updated._key;
-    return dbSet('/ventas/' + v._key, updated);
+  var datos = { nombre: nuevoNombre, apellido: nuevoApellido, email: nuevoEmail, telefono: nuevoTelefono, alumnaId: clKey };
+  if (nuevoAsesor) datos.asesor = nuevoAsesor;
+  // Solo se escriben estos campos: el resto de cada venta queda como está
+  var resultados = await Promise.all(cl.ventas.map(function(v) { return dbPatch('/ventas/' + v._key, datos); }));
+
+  // Ficha: el teléfono y el mail corregidos reemplazan a los anteriores
+  var a = alumnas[clKey] = alumnas[clKey] || { fuente: 'hub' };
+  var telViejo = _telClave(cl.telefono), mailViejo = _mailClave(cl.email);
+  a.tels  = (a.tels||[]).filter(function(t){ return _telClave(t) !== telViejo; }).concat(nuevoTelefono || []);
+  a.mails = (a.mails||[]).filter(function(m){ return _mailClave(m) !== mailViejo; }).concat(nuevoEmail || []);
+  a.nombre = nuevoNombre; a.apellido = nuevoApellido; a.email = nuevoEmail; a.telefono = nuevoTelefono;
+  if (_alumnasOk) { var lote = {}; lote[clKey] = a; resultados.push(await dbPatch('/alumnas', lote)); }
+
+  cl.ventas.forEach(function(cv) {
+    var v = ventas.find(function(x){ return x._key === cv._key; });
+    if (v) Object.assign(v, datos);
   });
+  resolverVentas();
+  clienteDetalle = clKey;
 
-  await Promise.all(promises);
-
-  // Update local ventas array
-  ventas.forEach(function(v) {
-    if ((v.email||'').toLowerCase().trim() === clKey || v._key && cl.ventas.some(function(cv){ return cv._key === v._key; })) {
-      v.nombre    = nuevoNombre;
-      v.apellido  = nuevoApellido;
-      v.email     = nuevoEmail;
-      v.lead      = nuevoLead;
-      v.telefono  = nuevoTelefono;
-      if (nuevoAsesor) v.asesor = nuevoAsesor;
-    }
-  });
-
-  // New key is the (possibly changed) email
-  clienteDetalle = nuevoEmail;
-
-  document.getElementById('modal-editar-cliente').classList.remove('show');
   if (btn) { btn.disabled = false; btn.textContent = 'Guardar cambios'; }
-
+  if (resultados.some(function(ok){ return !ok; })) {
+    showToast('⚠️ No se pudo guardar todo — ' + (_fbLastError || 'probá de nuevo'));
+    return;
+  }
+  document.getElementById('modal-editar-cliente').classList.remove('show');
   showToast('✓ Alumno actualizado correctamente');
   renderClientes();
 }
@@ -6717,8 +7060,10 @@ function renderUsuarios() {
   html += '<div id="usuario-editor" style="margin-top:20px"></div>';
   html += '<div style="margin-top:18px"><button class="btn btn-accent" onclick="abrirEditorUsuario(null)">+ Nuevo usuario</button></div>';
   html += '<div id="acceso-wrap" style="margin-top:28px"></div>';
+  html += '<div id="carga-alumnas-wrap" style="margin-top:28px"></div>';
   el.innerHTML = html;
   renderAcceso();
+  renderCargaAlumnas();
   if (_editandoUsuario !== undefined) {
     abrirEditorUsuario(_editandoUsuario);
   }
@@ -6829,16 +7174,13 @@ async function eliminarUsuario(nombre) {
 // ── IMPORTAR VENTAS DESDE EXCEL ────────────────────────────────────────────
 var _importRows = [];
 var _importTieneColAsesor = false; // el Excel trae columna Asesor (libro general)
-var _importKommoMap = {};
 var _importSkippedRows = []; // filas del Excel descartadas por no tener Fecha/Monto válidos
 
 function abrirImportExcel() {
   _importRows = [];
-  _importKommoMap = {};
   var modal = document.getElementById('modal-import-excel');
   modal.classList.add('show');
   document.getElementById('imp-ventas-file').value = '';
-  document.getElementById('imp-kommo-file').value = '';
   document.getElementById('imp-asesor').value = usuarioActual || 'Matteo';
   document.getElementById('imp-status').textContent = '';
   document.getElementById('imp-preview-wrap').style.display = 'none';
@@ -6846,7 +7188,6 @@ function abrirImportExcel() {
   document.getElementById('imp-legend').style.display = 'none';
   document.getElementById('btn-importar-excel').style.display = 'none';
   document.getElementById('imp-ventas-sheet-wrap').style.display = 'none';
-  document.getElementById('imp-kommo-sheet-wrap').style.display = 'none';
 }
 
 function cerrarImportExcel() {
@@ -6880,32 +7221,9 @@ function _rowGet(row, keys) {
   return found !== undefined ? String(row[found]||'').trim() : '';
 }
 
-function _canalDesdeUtm(utmSource, utmMedium) {
-  var s = _normHdr(utmSource), m = _normHdr(utmMedium);
-  if (s.includes('whatsapp') || m.includes('whatsapp')) return 'WhatsApp';
-  if (s.includes('google') || m.includes('google') || s.includes('web') || m.includes('web') || s.includes('ia') || m.includes('ia')) return 'IA/Web';
-  if (s.includes('instagram') || m.includes('instagram') || s.includes('facebook') || m.includes('facebook') || s.includes('fb') || m.includes('fb') || s.includes('tiktok') || m.includes('tiktok') || s.includes('ig')) return 'Instagram';
-  // sin UTM reconocible → WhatsApp (canal por defecto)
-  return 'WhatsApp';
-}
-
 function _splitNombre(fullName) {
   if (!fullName) return { nombre: '', apellido: '' };
   var parts = fullName.trim().split(/\s+/);
-  return { nombre: parts[0] || '', apellido: parts.slice(1).join(' ') };
-}
-
-// Extrae nombre+apellido del campo "Nombre Certificado" de Kommo,
-// limpiando títulos (Lic., Dra., etc.) y texto extra después de / | ; ,
-function _parseCertificado(raw) {
-  if (!raw) return { nombre: '', apellido: '' };
-  // Cortar en separadores comunes (cargo, especialidad, etc.)
-  var s = raw.split(/[\/|;]/)[0];
-  // Quitar títulos/honoríficos al inicio
-  s = s.replace(/^\s*(Lic\.?|Dra?\.?|Prof\.?|Mg\.?|Ing\.?|Tec\.?|Esp\.?|Med\.?|Enf\.?|Mtra?\.?|Cdta?\.?)\s*/i, '');
-  s = s.trim().replace(/\s+/g, ' ');
-  if (!s) return { nombre: '', apellido: '' };
-  var parts = s.split(' ');
   return { nombre: parts[0] || '', apellido: parts.slice(1).join(' ') };
 }
 
@@ -6972,56 +7290,35 @@ function _normAsesor(txt) {
   return '';
 }
 
-// Si ya hay un preview cargado y se agrega el Kommo después, lo aplica sin rehacer todo
-async function impAplicarKommoSiHayPreview() {
-  if (!_importRows.length) return; // sin preview, nada que hacer
-  var kommoFile = document.getElementById('imp-kommo-file').files[0];
-  if (!kommoFile) return;
-  var statusEl = document.getElementById('imp-status');
-  // Pequeño delay para que impLeerHojas termine de poblar el select
-  setTimeout(async function() {
-    try {
-      statusEl.textContent = 'Aplicando Kommo al preview...';
-      var kommoWb = await _leerExcelBinario(kommoFile);
-      var kommoSel = document.getElementById('imp-kommo-sheet');
-      var kommoSheet = (kommoSel && kommoSel.value) ? kommoSel.value : kommoWb.SheetNames[0];
-      var kommoWs = kommoWb.Sheets[kommoSheet];
-      var kommoRows = XLSX.utils.sheet_to_json(kommoWs, { raw: false, defval: '' });
-      _importKommoMap = {};
-      kommoRows.forEach(function(row) {
-        var id = _rowGet(row, ['ID','id','Id']).replace(/\.0$/, '');
-        if (!id) return;
-        var fullName = _rowGet(row, ['Nombre del lead','Contacto principal','nombre','Nombre']);
-        var na = _splitNombre(fullName);
-        var certName = _rowGet(row, ['Nombre Certificados','nombre certificados','Nombre Certificado','nombre certificado','Nombre_Certificados','Nombre_Certificado']);
-        var naCert = _parseCertificado(certName);
-        var pais = _rowGet(row, ['Pais de Residencia (contacto)','Pais de Residencia','pais','País','Pais']);
-        var utmSrc = _rowGet(row, ['utm_source','UTM Source']);
-        var utmMed = _rowGet(row, ['utm_medium','UTM Medium']);
-        var email  = _rowGet(row, ['Correo (contacto)','Email','Correo','correo','email']);
-        var tel    = _rowGet(row, ['Teléfono Whatsapp','Telefono','Teléfono','telefono']);
-        var nombre   = na.nombre   || naCert.nombre;
-        var apellido = naCert.apellido || na.apellido;
-        _importKommoMap[id] = { nombre: nombre, apellido: apellido, pais: pais, canal: _canalDesdeUtm(utmSrc, utmMed), email: email, telefono: _normTelefono(tel) };
-      });
-      // Enriquecer filas existentes con los datos de Kommo
-      _importRows.forEach(function(v) {
-        var k = _importKommoMap[v.lead];
-        if (!k) return;
-        if (!v.nombre)   v.nombre   = k.nombre;
-        if (!v.apellido) v.apellido = k.apellido;
-        if (!v.pais)     v.pais     = k.pais;
-        if (!v.canal || v.canal === 'WhatsApp') v.canal = k.canal;
-        if (!v.email)    v.email    = k.email;
-        if (!v.telefono) v.telefono = k.telefono;
-      });
-      document.getElementById('imp-legend').style.display = '';
-      _renderImportPreview();
-      _renderImportStatus('', true);
-    } catch(err) {
-      statusEl.textContent = '❌ Error al leer Kommo: ' + err.message;
-    }
-  }, 300);
+// La columna ID del Excel trae el teléfono. También se entiende el ID del Hub (CE-7K3M9) y,
+// en planillas de antes del 8/12/2026, el número viejo de 8 dígitos.
+function _leerIdImport(txt) {
+  var s = String(txt||'').trim().replace(/\.0$/, '');
+  if (/^CE-[0-9A-Z]{5}$/i.test(s)) return { alumnaId: s.toUpperCase() };
+  var n = s.replace(/\D/g, '');
+  if (n.length >= 9 && n.length <= 15) return { telefono: s };
+  if (n.length >= 6 && n.length <= 8) {
+    if (_ixAl.lead[n]) return { lead: n };
+    if (_ixAl.tel8[n]) return { telefono: s };
+    return { lead: n };
+  }
+  return {};
+}
+
+// Reconoce a la persona de una fila y completa lo que el Excel no trae.
+// Lo que vino del Excel (o se escribió a mano) no se pisa.
+function _reconocerFilaImport(v) {
+  var id = buscarAlumna({ alumnaId: v.alumnaId, lead: v.lead, telefono: v.telefono, email: v.email, nombre: v.nombre, apellido: v.apellido });
+  v.alumnaId = id;
+  v._base = {};
+  if (!id) return;
+  var d = datosAlumna(id);
+  ['nombre','apellido','pais','email','telefono'].forEach(function(c) {
+    if (!v[c] && d[c]) { v[c] = d[c]; v._base[c] = d[c]; }
+  });
+  // Mismo número escrito sin código de país: queda el completo que ya tenía la ficha
+  if (d.telefono && _telClave(v.telefono) && _telClave(v.telefono) === _telClave(d.telefono)) { v.telefono = d.telefono; v._base.telefono = d.telefono; }
+  if (!v.canal && d.canal) { v.canal = d.canal; v._base.canal = d.canal; }
 }
 
 // Lee las hojas de un archivo Excel y llena el selector
@@ -7070,7 +7367,6 @@ function _leerExcelBinario(file) {
 
 async function procesarImportFiles() {
   var ventasFile = document.getElementById('imp-ventas-file').files[0];
-  var kommoFile  = document.getElementById('imp-kommo-file').files[0];
   var statusEl   = document.getElementById('imp-status');
 
   if (!ventasFile) { showToast('Seleccioná el archivo de ventas primero'); return; }
@@ -7080,36 +7376,6 @@ async function procesarImportFiles() {
   document.getElementById('imp-legend').style.display = 'none';
 
   try {
-    // ── Leer Kommo (opcional) ──
-    _importKommoMap = {};
-    if (kommoFile) {
-      statusEl.textContent = 'Leyendo Kommo leads...';
-      var kommoWb  = await _leerExcelBinario(kommoFile);
-      var kommoSel = document.getElementById('imp-kommo-sheet');
-      var kommoSheet = (kommoSel && kommoSel.value) ? kommoSel.value : kommoWb.SheetNames[0];
-      var kommoWs  = kommoWb.Sheets[kommoSheet];
-      var kommoRows = XLSX.utils.sheet_to_json(kommoWs, { raw: false, defval: '' });
-      kommoRows.forEach(function(row) {
-        var id = _rowGet(row, ['ID','id','Id']);
-        if (!id) return;
-        id = id.replace(/\.0$/, ''); // quitar decimales de excel
-        var fullName = _rowGet(row, ['Nombre del lead','Contacto principal','nombre','Nombre']);
-        var na = _splitNombre(fullName);
-        var certName = _rowGet(row, ['Nombre Certificados','nombre certificados','Nombre Certificado','nombre certificado','Nombre_Certificados','Nombre_Certificado']);
-        var naCert = _parseCertificado(certName);
-        var pais = _rowGet(row, ['Pais de Residencia (contacto)','Pais de Residencia','pais','País','Pais']);
-        var utmSrc = _rowGet(row, ['utm_source','UTM Source','Utm Source']);
-        var utmMed = _rowGet(row, ['utm_medium','UTM Medium','Utm Medium']);
-        var canal  = _canalDesdeUtm(utmSrc, utmMed);
-        var email  = _rowGet(row, ['Correo (contacto)','Email','Correo','correo','email']);
-        var tel    = _rowGet(row, ['Teléfono Whatsapp','Telefono','Teléfono','telefono','teléfono']);
-        var nombre   = na.nombre   || naCert.nombre;
-        var apellido = naCert.apellido || na.apellido;
-        _importKommoMap[id] = { nombre: nombre, apellido: apellido, pais: pais, canal: canal, email: email, telefono: _normTelefono(tel) };
-      });
-      statusEl.textContent = 'Kommo: ' + Object.keys(_importKommoMap).length + ' leads cargados · Leyendo ventas...';
-    }
-
     // ── Leer archivo de ventas ──
     var ventasWb  = await _leerExcelBinario(ventasFile);
     var ventasSel = document.getElementById('imp-ventas-sheet');
@@ -7142,7 +7408,8 @@ async function procesarImportFiles() {
       var asesorFila = _normAsesor(asesorCrudo) || asesorFallback;
       // El Excel trae la columna pero este nombre no se reconoció → se marca para revisar
       var asesorDudoso = _importTieneColAsesor && !_normAsesor(asesorCrudo);
-      var lead = _rowGet(row, ['ID','id','Id']).replace(/\.0$/, '');
+      var idCelda = _rowGet(row, ['ID','ID alumno','ID alumna']);
+      var quien = _leerIdImport(idCelda);
       var fechaRaw = _rowGet(row, ['Fecha','fecha']);
       // Si el valor raw es número (serial Excel), tomarlo del objeto raw
       var fechaVal = row['Fecha'] !== undefined ? row['Fecha'] : (row['fecha'] !== undefined ? row['fecha'] : fechaRaw);
@@ -7170,7 +7437,7 @@ async function procesarImportFiles() {
         var realStr = _rowGet(row, ['Real','real']);
         montoLocal = _parseNum(realStr);
         email    = _rowGet(row, ['mail','Mail','email','Email','correo','Correo']);
-        telefono = _rowGet(row, ['telefono','teléfono','Telefono','Teléfono']);
+        telefono = _rowGet(row, ['Telefono','Celular','WhatsApp','Numero','Numero de telefono','Tel']);
         // Las aclaraciones del Excel NO se importan: son comentarios internos sobre las clientas.
       } else {
         var montoUSD = _rowGet(row, ['Monto USD','monto usd']);
@@ -7178,7 +7445,7 @@ async function procesarImportFiles() {
         var montoLocStr = _rowGet(row, ['Moneda Local','moneda local','Monto Local','monto local']);
         montoLocal = _parseNum(montoLocStr);
         email    = _rowGet(row, ['Correo','correo','Email','email','mail','Mail']);
-        telefono = _rowGet(row, ['Telefono','Teléfono','telefono','teléfono']);
+        telefono = _rowGet(row, ['Telefono','Celular','WhatsApp','Numero','Numero de telefono','Tel']);
         // Ni las aclaraciones ni la columna Link se importan: no entran comentarios al Hub.
       }
 
@@ -7187,11 +7454,18 @@ async function procesarImportFiles() {
         var motivos = [];
         if (!fecha) motivos.push('Fecha inválida o vacía');
         if (!monto || monto <= 0) motivos.push('Monto vacío o 0');
-        _importSkippedRows.push({ fila: idx + 2, lead: lead || '(sin ID)', motivo: motivos.join(' · ') });
+        _importSkippedRows.push({ fila: idx + 2, ref: idCelda || telefono || email || 'sin teléfono', motivo: motivos.join(' · ') });
         return;
       }
 
-      var kommo = _importKommoMap[lead] || {};
+      // Si el Excel trae estas columnas, mandan; si no, se completan con la ficha de la persona
+      var nombreXls = _rowGet(row, ['Nombre y Apellido','Nombre completo','Alumno','Alumna','Nombre']);
+      var apellidoXls = _rowGet(row, ['Apellido','Apellidos']);
+      var na = apellidoXls ? { nombre: nombreXls, apellido: apellidoXls } : _splitNombre(nombreXls);
+      var paisXls = _rowGet(row, ['Pais','Pais de residencia']);
+      paisXls = PAISES.find(function(p){ return _qn(p) === _qn(paisXls); }) || paisXls;
+      var canalXls = _normHdr(_rowGet(row, ['Canal','Origen']));
+      canalXls = /insta|face/.test(canalXls) ? 'Instagram' : /whats/.test(canalXls) ? 'WhatsApp' : /web|\bia\b/.test(canalXls) ? 'IA/Web' : '';
       var venta = {
         asesor:    asesorFila,
         fecha:     fecha,
@@ -7200,15 +7474,16 @@ async function procesarImportFiles() {
         montoNeto: parseFloat(monto.toFixed(2)),
         pago:      _normPago(pago),
         curso:     curso,
-        canal:     kommo.canal || 'WhatsApp',
-        lead:      lead,
+        canal:     canalXls,
+        lead:      quien.lead || '',
+        alumnaId:  quien.alumnaId || '',
         codigo:    '',
-        email:     email || kommo.email || '',
-        telefono:  _normTelefono(telefono || kommo.telefono || ''),
+        email:     email,
+        telefono:  _normTelefono(telefono || quien.telefono || ''),
         nota:      '',
-        nombre:    kommo.nombre || '',
-        apellido:  kommo.apellido || '',
-        pais:      kommo.pais || '',
+        nombre:    na.nombre,
+        apellido:  na.apellido,
+        pais:      paisXls,
         cargado:   ahora,
         estado:    'Pendiente',
         comprobante: ''
@@ -7218,6 +7493,8 @@ async function procesarImportFiles() {
       if (asesorDudoso) venta._asesorDudoso = true;
       else if (montoLocal > 0) venta.montoLocal = montoLocal;
       if (cursoComboImport) venta.cursoCombo = cursoComboImport;
+      _reconocerFilaImport(venta);
+      if (!venta.canal) venta.canal = 'WhatsApp';
       _marcarDuplicadoImport(venta);
       // Las que ya están cargadas (iguales o parecidas) arrancan destildadas: no se tocan
       venta.seleccionada = !(venta._duplicado || venta._parecida);
@@ -7226,14 +7503,14 @@ async function procesarImportFiles() {
 
     if (!_importRows.length) {
       statusEl.innerHTML = '⚠️ No se encontraron filas válidas (verificá que Fecha y Monto estén completos)' +
-        (_importSkippedRows.length ? '<ul style="margin:6px 0 0 18px;font-size:12px">' + _importSkippedRows.map(function(s){ return '<li>Fila ' + s.fila + ' (ID ' + s.lead + '): ' + s.motivo + '</li>'; }).join('') + '</ul>' : '');
+        (_importSkippedRows.length ? '<ul style="margin:6px 0 0 18px;font-size:12px">' + _importSkippedRows.map(function(s){ return '<li>Fila ' + s.fila + ' (' + escHtml(s.ref) + '): ' + s.motivo + '</li>'; }).join('') + '</ul>' : '');
       return;
     }
 
     // Render preview
     _renderImportPreview();
-    _renderImportStatus(formato, !!kommoFile);
-    document.getElementById('imp-legend').style.display = kommoFile ? '' : 'none';
+    _renderImportStatus(formato);
+    document.getElementById('imp-legend').style.display = '';
     document.getElementById('btn-importar-excel').style.display = '';
     document.getElementById('btn-importar-excel').textContent = '⬆ Importar ' + _importRows.length + ' ventas';
 
@@ -7243,23 +7520,15 @@ async function procesarImportFiles() {
   }
 }
 
-function _renderImportStatus(formato, tieneKommo) {
+function _renderImportStatus(formato) {
   var statusEl = document.getElementById('imp-status');
   var total    = _importRows.length;
-  var sinMatch = _importRows.filter(function(v){ return !v.nombre; }).length;
-  var conMatch = total - sinMatch;
+  var reconocidas = _importRows.filter(function(v){ return v.alumnaId; }).length;
+  var nuevas   = total - reconocidas;
   var html = '';
   if (formato) html += '<span style="color:var(--facundo);font-weight:600">✅ Formato ' + formato + '</span> &nbsp;·&nbsp; ';
-  html += '<strong>' + total + '</strong> ventas';
-  if (tieneKommo) {
-    html += ' &nbsp;·&nbsp; <strong>' + conMatch + '</strong> con datos de Kommo';
-    if (sinMatch > 0)
-      html += ' &nbsp;·&nbsp; <span style="color:var(--danger);font-weight:600">' + sinMatch + ' sin match — completá los campos rojos</span>';
-    else
-      html += ' &nbsp;·&nbsp; <span style="color:var(--facundo)">todos completos ✓</span>';
-  } else {
-    html += ' &nbsp;·&nbsp; <span style="color:var(--text3)">sin Kommo — completá los campos rojos manualmente</span>';
-  }
+  html += '<strong>' + total + '</strong> ventas &nbsp;·&nbsp; <strong>' + reconocidas + '</strong> de personas que ya están en el Hub';
+  if (nuevas) html += ' &nbsp;·&nbsp; <span style="color:var(--danger);font-weight:600">' + nuevas + ' de personas nuevas — completá los campos rojos</span>';
   // De dónde salió el asesor y cuántas ventas quedaron para cada uno
   var porAsesor = {};
   _importRows.forEach(function(v){ var a = v.asesor || '—'; porAsesor[a] = (porAsesor[a]||0) + 1; });
@@ -7285,20 +7554,20 @@ function _renderImportStatus(formato, tieneKommo) {
     html += '<div style="margin-top:8px;padding:8px 10px;background:rgba(182,31,58,0.08);border:1px solid rgba(182,31,58,0.25);border-radius:8px;color:var(--danger);font-weight:600">' +
       '⚠️ ' + _importSkippedRows.length + ' fila' + (_importSkippedRows.length!==1?'s':'') + ' del Excel NO se ' + (_importSkippedRows.length!==1?'importaron':'importó') + ' (no van a estar en las ' + total + '):' +
       '<ul style="margin:6px 0 0 18px;font-weight:400;font-size:12px">' +
-        _importSkippedRows.map(function(s){ return '<li>Fila ' + s.fila + ' (ID ' + s.lead + '): ' + s.motivo + '</li>'; }).join('') +
+        _importSkippedRows.map(function(s){ return '<li>Fila ' + s.fila + ' (' + escHtml(s.ref) + '): ' + s.motivo + '</li>'; }).join('') +
       '</ul></div>';
   }
   statusEl.innerHTML = html;
 }
 
-// Marca si una fila del preview ya está cargada en el hub (mismo lead + fecha + monto + cursos).
-// OJO 1: comparar solo lead+fecha marcaba como duplicado la segunda compra legítima de una
+// Marca si una fila del preview ya está cargada en el hub (misma persona + fecha + monto + cursos).
+// OJO 1: comparar solo persona+fecha marcaba como duplicado la segunda compra legítima de una
 //   persona que compró dos cursos distintos el mismo día (ej. Diplomado + Zona Intima).
 // OJO 2: en combos hay que comparar el CONJUNTO de cursos, sin importar el orden ni si en la
 //   venta vieja quedaron pegados en un solo campo ("HIFU + Diplomado" vs "Diplomado + HIFU").
 // ¿Esta fila del Excel ya está cargada en el Hub?
-// - _duplicado: mismo lead, misma fecha, mismo monto y mismos cursos → es la misma venta.
-// - _parecida:  mismo lead y mismo curso, con el monto igual y la fecha a pocos días →
+// - _duplicado: misma persona, misma fecha, mismo monto y mismos cursos → es la misma venta.
+// - _parecida:  misma persona y mismo curso, con el monto igual y la fecha a pocos días →
 //               probablemente la misma venta cargada otro día (dos libros distintos).
 // En los dos casos se guarda la venta del Hub (_ventaExistente) para poder avisar
 // si el asesor no coincide. Lo que ya está cargado nunca se pisa desde el import.
@@ -7316,8 +7585,8 @@ function _marcarDuplicadoImport(v) {
   v._duplicado = false;
   v._parecida = false;
   v._ventaExistente = null;
-  if (!v.lead) return false;
-  var candidatas = ventas.filter(function(ex){ return ex.lead === v.lead; });
+  if (!v.alumnaId) return false;
+  var candidatas = ventas.filter(function(ex){ return idDeVenta(ex) === v.alumnaId; });
   for (var i = 0; i < candidatas.length; i++) {
     var ex = candidatas[i];
     // El monto es el ancla: si no coincide, no es la misma venta
@@ -7335,7 +7604,7 @@ function _marcarDuplicadoImport(v) {
       return true;
     }
     // Casi seguro la misma venta, pero algo no cierra: o el curso está escrito distinto
-    // (mismo lead, mismo día, mismo monto), o se cargó otro día (mismo curso y monto).
+    // (misma persona, mismo día, mismo monto), o se cargó otro día (mismo curso y monto).
     // Se marca como parecida y queda destildada, para revisarla a ojo.
     if (!v._parecida && (mismaFecha || (mismosCursos && _diasEntre(ex.fecha, v.fecha) <= 7))) {
       v._parecida = true;
@@ -7345,8 +7614,8 @@ function _marcarDuplicadoImport(v) {
   return v._duplicado;
 }
 
-// Re-evaluar una fila después de editar un campo que afecta la detección de duplicados
-// (lead o fecha). Si cambió el veredicto, se re-tilda sola y se redibuja la tabla.
+// Re-evaluar una fila después de editar un campo que afecta la detección de duplicados.
+// Si cambió el veredicto, se re-tilda sola y se redibuja la tabla.
 function _revalidarFilaImport(i) {
   var v = _importRows[i];
   if (!v) return;
@@ -7360,12 +7629,26 @@ function _revalidarFilaImport(i) {
   }
 }
 
-// Editar el ID de lead en el preview (para ventas viejas cuyo lead ya cambió en Kommo).
-function _actualizarLeadImport(i, val) {
+// Se corrigió el teléfono o el mail en el preview: puede ser otra persona
+function _reidentificarFilaImport(i) {
   var v = _importRows[i];
   if (!v) return;
-  v.lead = String(val||'').trim().replace(/\.0$/, '');
-  _revalidarFilaImport(i);
+  var antes = v.alumnaId, habiaAviso = !!(v._duplicado || v._parecida);
+  v.telefono = _normTelefono(v.telefono);
+  v.alumnaId = '';
+  v.lead = '';
+  // Lo que se había completado solo era de la persona anterior: se borra antes de buscar de nuevo
+  Object.keys(v._base||{}).forEach(function(c) {
+    if (c !== 'telefono' && c !== 'email' && v[c] === v._base[c]) v[c] = '';
+  });
+  _reconocerFilaImport(v);
+  if (!v.canal) v.canal = 'WhatsApp';
+  if (v.alumnaId !== antes) {
+    _marcarDuplicadoImport(v);
+    var hayAviso = !!(v._duplicado || v._parecida);
+    if (hayAviso !== habiaAviso) v.seleccionada = !hayAviso;
+  }
+  _renderImportPreview();
 }
 
 function _toggleTodasImport(checked) {
@@ -7420,7 +7703,7 @@ function _renderImportPreview() {
   _importRows.forEach(function(v){ var m=(v.fecha||'').substring(0,7); if(m) mesCount[m]=(mesCount[m]||0)+1; });
   var mesDominante = Object.keys(mesCount).sort(function(a,b){ return mesCount[b]-mesCount[a]; })[0] || '';
 
-  var cols = ['Fecha','Asesor','Lead ID','Curso','$ USD','Pago','Nombre','Apellido','País','Canal','Email','Teléfono'];
+  var cols = ['Fecha','Asesor','Teléfono','ID','Curso','$ USD','Pago','Nombre','Apellido','País','Canal','Email'];
   var html = '<div style="border-radius:8px;border:1px solid var(--border);overflow:auto;max-height:52vh">';
   html += '<table style="border-collapse:collapse;font-size:12px;table-layout:auto">';
   html += '<thead><tr style="background:rgba(255,255,255,0.97);position:sticky;top:0;z-index:2">';
@@ -7431,28 +7714,26 @@ function _renderImportPreview() {
   html += '</tr></thead><tbody>';
 
   _importRows.forEach(function(v, i) {
-    var fromK      = !!_importKommoMap[v.lead];
-    var kommo      = _importKommoMap[v.lead] || {};
-    // Fila roja entera = lead no encontrado en Kommo (sin nombre)
-    // Celda roja individual = campo específico vacío dentro de un lead encontrado
-    var sinKommo  = !v.nombre;
+    var base      = v._base || {};
+    // Fila roja entera = persona nueva, sin nombre todavía · Celda roja = falta ese dato
+    var sinDatos  = !v.nombre;
     var bg        = v._duplicado
       ? 'rgba(155,94,155,0.09)'
-      : (sinKommo
+      : (sinDatos
         ? 'rgba(192,57,43,0.07)'
         : (i % 2 === 0 ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.18)'));
-    var rowBorder = sinKommo ? 'border-bottom:1px solid rgba(192,57,43,0.18)' : 'border-bottom:1px solid rgba(200,185,175,0.14)';
+    var rowBorder = sinDatos ? 'border-bottom:1px solid rgba(192,57,43,0.18)' : 'border-bottom:1px solid rgba(200,185,175,0.14)';
 
-    // Input editable: vacío → rojo, de Kommo → verde, propio → normal
+    // Input editable: vacío → rojo, completado con la ficha → verde, del Excel → normal
     function inp(field, val, ph, w) {
-      var fromKommo = fromK && val && kommo[field] === val;
-      var st = !val ? iErr : (fromKommo ? iOkG : iOk);
+      var st = !val ? iErr : (base[field] === val ? iOkG : iOk);
       var escaped = (val||'').replace(/"/g,'&quot;').replace(/</g,'&lt;');
       return '<td style="padding:3px 5px;white-space:nowrap"><input type="text" value="' + escaped + '" placeholder="' + ph + '" ' +
         'oninput="_importRows[' + i + '].' + field + '=this.value;this.style.cssText=this.value?' +
         '\'border:1px solid var(--border);background:rgba(255,255,255,0.88);color:var(--text);\':' +
         '\'border:1.5px solid var(--danger);background:rgba(192,57,43,0.08);color:var(--text);\';' +
         'this.style.padding=\'3px 6px\';this.style.width=\'' + w + '\';_checkImportReady()" ' +
+        (field === 'telefono' || field === 'email' ? 'onchange="_reidentificarFilaImport(' + i + ')" ' : '') +
         'style="' + st + 'width:' + w + '"></td>';
     }
 
@@ -7466,10 +7747,9 @@ function _renderImportPreview() {
       return '<td style="padding:3px 5px">' + s + '</select></td>';
     }
 
-    // Canal — select: verde con borde si vino de Kommo
+    // Canal — select: verde con borde si salió de la ficha
     function canalTd(val) {
-      var fromKommo = fromK && kommo.canal === val;
-      var st = fromKommo ? iSelG : iOk;
+      var st = base.canal === val ? iSelG : iOk;
       var s = '<select onchange="_importRows[' + i + '].canal=this.value" style="' + st + 'width:102px;cursor:pointer">';
       CANALES.forEach(function(o) { s += '<option value="' + o + '"' + (val===o?' selected':'') + '>' + o + '</option>'; });
       return '<td style="padding:3px 5px">' + s + '</select></td>';
@@ -7516,11 +7796,9 @@ function _renderImportPreview() {
       '</select>' +
       (v._asesorDudoso ? '<div style="font-size:10px;color:var(--danger);font-weight:700">⚠ Revisá el asesor</div>' : '') +
       '</td>';
-    html += '<td style="padding:3px 5px;white-space:nowrap">' +
-      '<input type="text" value="' + String(v.lead||'').replace(/"/g,'&quot;') + '" placeholder="ID lead" ' +
-        'oninput="_importRows[' + i + '].lead=this.value.trim()" ' +
-        'onchange="_actualizarLeadImport(' + i + ',this.value)" ' +
-        'style="' + iOk + 'font-family:monospace;width:94px">' +
+    html += inp('telefono', v.telefono, '+549...', '112px');
+    html += '<td style="padding:3px 8px;white-space:nowrap;font-size:11px">' +
+      (v.alumnaId ? '<strong style="color:var(--accent)">' + v.alumnaId + '</strong>' : '<span style="color:var(--text2);font-weight:600">Nueva</span>') +
       // Ya cargada: se avisa cuándo se cargó, para no importarla de nuevo
       (v._duplicado || v._parecida
         ? '<div style="color:#9B5E9B;font-weight:700;font-size:10px;white-space:nowrap;margin-top:2px">' +
@@ -7539,7 +7817,6 @@ function _renderImportPreview() {
     html += inp('pais',     v.pais,     'País',     '96px');
     html += canalTd(v.canal);
     html += inp('email',    v.email,    'email@..', '124px');
-    html += inp('telefono', v.telefono, '+549...',  '104px');
     html += '</tr>';
   });
 
@@ -7547,7 +7824,7 @@ function _renderImportPreview() {
     html += '<tr style="background:rgba(192,57,43,0.1);border-bottom:1px solid rgba(192,57,43,0.18)">' +
       '<td style="padding:5px 6px;text-align:center;color:var(--danger)">✗</td>' +
       '<td colspan="' + cols.length + '" style="padding:5px 10px;color:var(--danger);font-size:11px">' +
-        '<strong>Fila ' + s.fila + '</strong> del Excel (ID ' + s.lead + ') — NO se importa: ' + s.motivo +
+        '<strong>Fila ' + s.fila + '</strong> del Excel (' + escHtml(s.ref) + ') — NO se importa: ' + s.motivo +
       '</td>' +
     '</tr>';
   });
@@ -7579,15 +7856,17 @@ async function ejecutarImportExcel() {
 
   for (var i = 0; i < aImportar.length; i++) {
     statusEl.textContent = 'Importando ' + (i + 1) + ' de ' + aImportar.length + '...';
-    // Limpiar flags de UI (_duplicado, seleccionada) antes de guardar — no son datos de la venta
+    // Lo que es solo de la pantalla (empieza con _) no se guarda en la venta
     var venta = Object.assign({}, aImportar[i]);
-    delete venta._duplicado;
     delete venta.seleccionada;
-    delete venta._asesorDudoso;
+    Object.keys(venta).forEach(function(k){ if (k.charAt(0) === '_') delete venta[k]; });
+    if (!venta.lead) delete venta.lead;
+    var quienEs = nombreCompleto(venta) || venta.telefono || 'sin nombre';
     try {
+      venta.alumnaId = asignarAlumna(venta);
       var saved = await dbPush('/ventas', venta);
-      if (saved) { ok++; importadasOk.push(aImportar[i]); } else { fail++; fallidas.push(venta.lead||'(sin ID)'); }
-    } catch(e) { fail++; fallidas.push(venta.lead||'(sin ID)'); }
+      if (saved) { ok++; importadasOk.push(aImportar[i]); } else { fail++; fallidas.push(quienEs); }
+    } catch(e) { fail++; fallidas.push(quienEs); }
   }
 
   btn.disabled = false;
@@ -7609,7 +7888,7 @@ async function ejecutarImportExcel() {
   if (fail > 0) {
     // Sacar de la lista las que sí se importaron, para no duplicarlas si reintentan
     _importRows = _importRows.filter(function(v){ return importadasOk.indexOf(v) === -1; });
-    statusEl.innerHTML = '✅ ' + ok + ' ventas importadas · <span style="color:var(--danger);font-weight:600">⚠️ ' + fail + ' fallaron (lead: ' + fallidas.join(', ') + ') — reintentá con "Importar" de nuevo</span>';
+    statusEl.innerHTML = '✅ ' + ok + ' ventas importadas · <span style="color:var(--danger);font-weight:600">⚠️ ' + fail + ' fallaron (' + escHtml(fallidas.join(', ')) + ') — reintentá con "Importar" de nuevo</span>';
     showToast(ok + ' importadas · ' + fail + ' fallaron');
     _renderImportPreview();
     return; // dejar el modal abierto con las filas que fallaron, para reintentar
@@ -7657,13 +7936,13 @@ document.getElementById('f-fecha').valueAsDate = new Date();
         <input type="text" class="form-input" id="ec-apellido" placeholder="Ej: García">
       </div>
       <div class="form-group" style="margin-bottom:0;grid-column:1/-1">
-        <label class="form-label">Email *</label>
+        <label class="form-label">Email</label>
         <input type="email" class="form-input" id="ec-email" placeholder="Ej: alumna@gmail.com">
-        <div style="font-size:11px;color:var(--text3);margin-top:4px">⚠️ Cambiar el email actualiza todas las ventas de este alumno</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:4px">⚠️ Lo que cambies acá se actualiza en todas sus ventas</div>
       </div>
       <div class="form-group" style="margin-bottom:0">
-        <label class="form-label">ID Lead Kommo</label>
-        <input type="text" class="form-input" id="ec-lead" placeholder="Ej: 123456">
+        <label class="form-label">ID alumno</label>
+        <div id="ec-id" style="font-size:14px;font-weight:700;color:var(--accent);padding:9px 2px"></div>
       </div>
       <div class="form-group" style="margin-bottom:0">
         <label class="form-label">Teléfono</label>
@@ -7703,13 +7982,8 @@ document.getElementById('f-fecha').valueAsDate = new Date();
           </div>
         </div>
         <div class="form-group" style="margin-bottom:0">
-          <label class="form-label">🔗 Export de Kommo leads <span style="font-weight:400;color:var(--text3)">(opcional)</span></label>
-          <div style="font-size:11px;color:var(--text3);margin-bottom:6px">Completa nombre, apellido, país y canal — cargalo antes o después del preview</div>
-          <input type="file" id="imp-kommo-file" accept=".xlsx,.xls" class="form-input" style="font-size:12px;padding:8px;cursor:pointer" onchange="impLeerHojas(this,'imp-kommo-sheet-wrap','imp-kommo-sheet');impAplicarKommoSiHayPreview()">
-          <div id="imp-kommo-sheet-wrap" style="display:none;margin-top:8px">
-            <label class="form-label" style="font-size:11px">Hoja a usar</label>
-            <select class="form-select" id="imp-kommo-sheet" style="font-size:12px;margin-top:3px" onchange="impAplicarKommoSiHayPreview()"></select>
-          </div>
+          <label class="form-label">📱 Cómo se reconoce a cada persona</label>
+          <div style="font-size:12px;color:var(--text2);line-height:1.55">Poné el <strong>teléfono con código de país</strong> en la columna ID (o en Teléfono). Si la persona ya está en el Hub, el nombre, el país y el mail se completan solos. Si es nueva, los completás en la vista previa y su ID se crea al importar.</div>
         </div>
       </div>
       <div style="display:flex;align-items:flex-end;gap:12px;margin-bottom:16px;flex-wrap:wrap">
@@ -7724,7 +7998,7 @@ document.getElementById('f-fecha').valueAsDate = new Date();
       <div id="imp-status" style="font-size:12px;color:var(--text3);margin-bottom:10px;min-height:18px"></div>
       <div id="imp-preview-wrap" style="display:none;margin-bottom:10px;overflow-x:auto"></div>
       <div id="imp-legend" style="display:none;font-size:11px;color:var(--text3)">
-        🟢 <span style="color:var(--facundo);font-weight:600">Verde</span> = datos completados desde Kommo · Las ventas se importan como <strong>Pendiente</strong>
+        🟢 <span style="color:var(--facundo);font-weight:600">Verde</span> = lo completó el Hub con la ficha de esa persona · Las ventas se importan como <strong>Pendiente</strong>
       </div>
     </div>
     <div class="modal-actions" style="border-top:1px solid var(--border);padding-top:14px;margin-top:8px">
