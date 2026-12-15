@@ -1,5 +1,5 @@
 // Vercel serverless function — sube los comprobantes de una venta nueva al canal de comprobantes de Slack,
-// con todos los datos de la venta (ID de Kommo incluido) como comentario del archivo.
+// con todos los datos de la venta (ID de la alumna en el Hub incluido) como comentario del archivo.
 // Los webhooks de Slack no aceptan archivos, así que esto usa el token del bot de la app "Hub Coach".
 // Variables de entorno en Vercel (Project → Settings → Environment Variables):
 //   SLACK_BOT_TOKEN          → token del bot (empieza con xoxb-), con permisos files:write y chat:write
@@ -21,10 +21,10 @@ function usd(n) {
 
 function texto(v, tipo) {
   var alumno = esc([v.nombre, v.apellido].filter(Boolean).join(' ') || 'Sin nombre');
-  var lead = String(v.lead || '').replace(/[^0-9A-Za-z-]/g, '');
+  var idAlumna = String(v.alumnaId || '').replace(/[^0-9A-Za-z-]/g, '');
   var lineas = [
     (tipo === 'cuota' ? '🧾 *Comprobante de cuota*' : '🧾 *Comprobante de venta*') + ' · *' + alumno + '*',
-    '*ID Kommo:* ' + (lead ? '<https://coachestetico.kommo.com/leads/detail/' + lead + '|' + lead + '>' : '—'),
+    '*ID alumno:* ' + (idAlumna || '—'),
     '*Curso:* ' + esc(v.curso) + (v.cursoCombo ? ' + ' + esc(v.cursoCombo) : ''),
     '*Monto:* ' + usd(v.monto) + (v.montoLocal ? ' (local: ' + esc(v.montoLocal, 30) + ')' : '') + ' · *Pago:* ' + esc(v.pago || '—', 60),
     '*Código comprobante:* ' + esc(v.codigo || '—', 80),
@@ -67,7 +67,7 @@ module.exports = async function handler(req, res) {
       if (!m) continue;
       var buf = Buffer.from(m[2], 'base64');
       var ext = (m[1].split('/')[1] || 'jpg').replace('jpeg', 'jpg');
-      var nombre = 'comprobante-' + (String(v.lead || 'sin-lead').replace(/[^0-9A-Za-z-]/g, '')) + (archivos.length > 1 ? '-' + (i + 1) : '') + '.' + ext;
+      var nombre = 'comprobante-' + (String(v.alumnaId || 'sin-id').replace(/[^0-9A-Za-z-]/g, '')) + (archivos.length > 1 ? '-' + (i + 1) : '') + '.' + ext;
       var up = await slack('files.getUploadURLExternal', { filename: nombre, length: String(buf.length) });
       var put = await fetch(up.upload_url, { method: 'POST', body: buf });
       if (!put.ok) throw new Error('upload ' + put.status);
