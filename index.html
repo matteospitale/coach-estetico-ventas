@@ -896,7 +896,7 @@ button.est-col.on { background: var(--surface); }
   <div class="lado-pie">
     <div id="nav-hola-nombre"></div>
     <button class="nav-b" id="btn-logout" onclick="logout()" style="display:none" title="Salir"><svg class="ic"><use href="#i-salir"/></svg><span>Salir</span></button>
-    <div class="version">v2.001</div>
+    <div class="version">v2.002</div>
   </div>
 </nav>
 
@@ -925,7 +925,7 @@ button.est-col.on { background: var(--surface); }
     <div class="hoja-tit">Más</div>
     <div id="hoja-items" style="display:grid;gap:4px"></div>
     <button class="nav-b" onclick="closeMobDrawer();logout()"><svg class="ic"><use href="#i-salir"/></svg><span>Salir</span></button>
-    <div class="version">v2.001</div>
+    <div class="version">v2.002</div>
   </div>
 </div>
 
@@ -7518,6 +7518,14 @@ function _leerExcelBinario(file) {
   });
 }
 
+// Pago del alumno: en los pagos en dólares es el valor oficial; en el resto, lo que dice el Excel
+// en moneda local. Se vuelve a calcular si en la vista previa se cambia la forma de pago.
+function _ponerMontoLocalImport(v) {
+  if (esPagoUSD(v.pago)) v.montoLocal = parseFloat(v.monto);
+  else if (v._real > 0) v.montoLocal = v._real;
+  else delete v.montoLocal;
+}
+
 async function procesarImportFiles() {
   var ventasFile = document.getElementById('imp-ventas-file').files[0];
   var statusEl   = document.getElementById('imp-status');
@@ -7641,10 +7649,9 @@ async function procesarImportFiles() {
         estado:    'Pendiente',
         comprobante: ''
       };
-      // En los pagos en dólares el alumno paga el valor oficial: pago alumno = monto
-      if (esPagoUSD(venta.pago)) venta.montoLocal = monto;
+      venta._real = montoLocal;
+      _ponerMontoLocalImport(venta);
       if (asesorDudoso) venta._asesorDudoso = true;
-      else if (montoLocal > 0) venta.montoLocal = montoLocal;
       if (cursoComboImport) venta.cursoCombo = cursoComboImport;
       _reconocerFilaImport(venta);
       if (!venta.canal) venta.canal = 'WhatsApp';
@@ -7934,7 +7941,7 @@ function _filaImportHTML(v, i) {
   function pagoTd(val) {
     var ok = val && PAGOS.includes(val);
     var st = ok ? iOk : iSelE;
-    var s = '<select onchange="_importRows[' + i + '].pago=this.value;this.style.border=\'1px solid var(--border)\';_checkImportReady()" style="' + st + 'cursor:pointer">';
+    var s = '<select onchange="_importRows[' + i + '].pago=this.value;_ponerMontoLocalImport(_importRows[' + i + ']);this.style.border=\'1px solid var(--border)\';_checkImportReady()" style="' + st + 'cursor:pointer">';
     s += '<option value="">— elegir —</option>';
     PAGOS.forEach(function(o) { s += '<option value="' + o + '"' + (val===o?' selected':'') + '>' + o + '</option>'; });
     return '<td style="padding:3px 5px">' + s + '</select></td>';
