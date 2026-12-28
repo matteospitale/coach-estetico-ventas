@@ -896,7 +896,7 @@ button.est-col.on { background: var(--surface); }
   <div class="lado-pie">
     <div id="nav-hola-nombre"></div>
     <button class="nav-b" id="btn-logout" onclick="logout()" style="display:none" title="Salir"><svg class="ic"><use href="#i-salir"/></svg><span>Salir</span></button>
-    <div class="version">v2.002</div>
+    <div class="version">v2.003</div>
   </div>
 </nav>
 
@@ -925,7 +925,7 @@ button.est-col.on { background: var(--surface); }
     <div class="hoja-tit">Más</div>
     <div id="hoja-items" style="display:grid;gap:4px"></div>
     <button class="nav-b" onclick="closeMobDrawer();logout()"><svg class="ic"><use href="#i-salir"/></svg><span>Salir</span></button>
-    <div class="version">v2.002</div>
+    <div class="version">v2.003</div>
   </div>
 </div>
 
@@ -7732,39 +7732,68 @@ function _diasEntre(f1, f2) {
   if (isNaN(da) || isNaN(db)) return 999;
   return Math.abs(da - db) / 86400000;
 }
-function _marcarDuplicadoImport(v) {
+// ¿Qué relación hay entre una fila del Excel y una venta del Hub de la misma persona?
+//   'igual': mismo día, monto y cursos · 'curso': mismo día y monto, con el curso escrito distinto
+//   'fecha': mismos cursos y monto, con hasta 7 días de diferencia · '': no es la misma
+function _compararImport(v, ex) {
+  // El monto es el ancla: si no coincide, no es la misma venta
+  if (Math.abs(parseFloat(ex.monto||0) - parseFloat(v.monto||0)) >= 0.01) return '';
   var cursosFila = cursosDeVenta(v).map(function(c){ return _qn(_normalizarCurso(c)); });
-  var montoFila = parseFloat(v.monto||0);
+  var cursosEx = cursosDeVenta(ex).map(function(c){ return _qn(_normalizarCurso(c)); });
+  // Mismos cursos si los del registro existente están todos en la fila del Excel.
+  // Cubre registros viejos incompletos: los imports previos a la función de combos
+  // guardaban solo el primer curso de "A + B" (perdían el segundo).
+  var mismosCursos = cursosEx.length > 0 && cursosEx.every(function(c){ return cursosFila.indexOf(c) !== -1; });
+  if (ex.fecha === v.fecha) return mismosCursos ? 'igual' : 'curso';
+  return mismosCursos && _diasEntre(ex.fecha, v.fecha) <= 7 ? 'fecha' : '';
+}
+function _marcarDuplicadoImport(v) {
   v._duplicado = false;
   v._parecida = false;
   v._ventaExistente = null;
   if (!v.alumnaId) return false;
   var candidatas = ventas.filter(function(ex){ return idDeVenta(ex) === v.alumnaId; });
   for (var i = 0; i < candidatas.length; i++) {
-    var ex = candidatas[i];
-    // El monto es el ancla: si no coincide, no es la misma venta
-    var mismoMonto = Math.abs(parseFloat(ex.monto||0) - montoFila) < 0.01;
-    if (!mismoMonto) continue;
-    var cursosEx = cursosDeVenta(ex).map(function(c){ return _qn(_normalizarCurso(c)); });
-    // Mismos cursos si los del registro existente están todos en la fila del Excel.
-    // Cubre registros viejos incompletos: los imports previos a la función de combos
-    // guardaban solo el primer curso de "A + B" (perdían el segundo).
-    var mismosCursos = cursosEx.length > 0 && cursosEx.every(function(c){ return cursosFila.indexOf(c) !== -1; });
-    var mismaFecha = ex.fecha === v.fecha;
-    if (mismaFecha && mismosCursos) {
+    var que = _compararImport(v, candidatas[i]);
+    if (que === 'igual') {
       v._duplicado = true;
-      v._ventaExistente = ex;
+      v._parecida = false;
+      v._ventaExistente = candidatas[i];
       return true;
     }
-    // Casi seguro la misma venta, pero algo no cierra: o el curso está escrito distinto
-    // (misma persona, mismo día, mismo monto), o se cargó otro día (mismo curso y monto).
-    // Se marca como parecida y queda destildada, para revisarla a ojo.
-    if (!v._parecida && (mismaFecha || (mismosCursos && _diasEntre(ex.fecha, v.fecha) <= 7))) {
+    if (que && !v._parecida) {
       v._parecida = true;
-      v._ventaExistente = ex;
+      v._ventaExistente = candidatas[i];
     }
   }
-  return v._duplicado;
+  return false;
+}
+
+// Decide qué filas ya están cargadas (_cargada): las iguales y también las parecidas que tienen
+// su propia venta en el Hub. Cada venta del Hub responde por una sola fila: si una persona compró
+// dos veces lo mismo y en el Hub hay una sola, la segunda queda a la vista como parecida.
+// Las que difieren en la fecha solo cuentan si la venta del Hub cae en el período que cubre el Excel;
+// si es de antes o de después, puede ser otra compra.
+function _emparejarCargadasImport() {
+  var fechas = _importRows.map(function(v){ return v.fecha || ''; }).filter(Boolean).sort();
+  var desde = fechas[0] || '', hasta = fechas[fechas.length - 1] || '';
+  var usadas = [];
+  _importRows.forEach(function(v){ v._cargada = ''; });
+  ['igual','curso','fecha'].forEach(function(que) {
+    _importRows.forEach(function(v) {
+      if (v._cargada || !(v._duplicado || v._parecida)) return;
+      if ((que === 'igual') !== !!v._duplicado) return;
+      var posibles = ventas.filter(function(ex) {
+        return idDeVenta(ex) === v.alumnaId && _compararImport(v, ex) === que &&
+          (que !== 'fecha' || (ex.fecha >= desde && ex.fecha <= hasta));
+      });
+      var ex = posibles.filter(function(x){ return usadas.indexOf(x) === -1; })[0] || (que === 'igual' ? posibles[0] : null);
+      if (!ex) return;
+      usadas.push(ex);
+      v._cargada = que;
+      v._ventaExistente = ex;
+    });
+  });
 }
 
 // Re-evaluar una fila después de editar un campo que afecta la detección de duplicados.
@@ -7849,12 +7878,15 @@ function _mesDominanteImport() {
 
 // Aviso de las que ya están cargadas, con el interruptor para esconderlas
 function _barraCargadasImport() {
-  var dup = _importRows.filter(function(v){ return v._duplicado; }).length;
-  var par = _importRows.filter(function(v){ return v._parecida && !v._duplicado; }).length;
+  var dup = _importRows.filter(function(v){ return v._cargada; }).length;
+  var par = _importRows.filter(function(v){ return v._parecida && !v._cargada; }).length;
+  var otroCurso = _importRows.filter(function(v){ return v._cargada === 'curso'; }).length;
+  var otraFecha = _importRows.filter(function(v){ return v._cargada === 'fecha'; }).length;
   if (!dup && !par) return '';
   var aLaVista = _importRows.filter(function(v){ return !v._oculta; }).length;
   var txt = '';
   if (dup) txt += '<strong>' + dup + (dup!==1 ? ' ventas ya están' : ' venta ya está') + ' en el Hub</strong>: no se ' + (dup!==1 ? 'importan' : 'importa') + ' de nuevo ni se pisa lo cargado. ';
+  if (otroCurso || otraFecha) txt += 'De esas, ' + [otroCurso ? otroCurso + ' con otro nombre de curso' : '', otraFecha ? otraFecha + ' con otra fecha' : ''].filter(Boolean).join(' y ') + '. ';
   if (par) txt += '<strong>' + par + (par!==1 ? ' se parecen' : ' se parece') + ' a una ya cargada</strong>: ' + (par!==1 ? 'vienen destildadas, revisalas' : 'viene destildada, revisala') + '. ';
   if (aLaVista !== _importRows.length) txt += 'En la tabla ves ' + aLaVista + ' de ' + _importRows.length + '.';
   return '<div class="imp-cargadas"><span>' + txt + '</span>' +
@@ -7871,6 +7903,7 @@ function _esconderCargadasImport(si) {
 // Actualiza una fila en su lugar, sin volver a dibujar la tabla: así no se pierde
 // ni el lugar donde estabas ni el campo en el que estás escribiendo.
 function _refrescarFilaImport(i) {
+  _emparejarCargadasImport();
   var mes = _mesDominanteImport();
   if (mes !== _importMes) {
     _importMes = mes;
@@ -7919,7 +7952,7 @@ function _filaImportHTML(v, i) {
   var base      = v._base || {};
   // Fila roja entera = persona nueva, sin nombre todavía · Celda roja = falta ese dato
   var sinDatos  = !v.nombre;
-  var bg        = v._duplicado
+  var bg        = v._cargada
     ? 'rgba(155,94,155,0.09)'
     : (sinDatos
       ? 'rgba(255,120,80,0.07)'
@@ -8001,9 +8034,12 @@ function _filaImportHTML(v, i) {
     // Ya cargada: se avisa cuándo se cargó, para no importarla de nuevo
     (v._duplicado || v._parecida
       ? '<div class="imp-aviso" style="color:var(--dianela)">' +
-          (v._duplicado ? '⚠ Ya existe' : '⚠ Parecida a una ya cargada') +
+          (v._cargada ? '⚠ Ya existe' : '⚠ Parecida') +
           (v._ventaExistente && v._ventaExistente.fecha
-            ? '<br><span style="font-weight:600">cargada el ' + (v._ventaExistente.fecha.split('-').reverse().join('/')) + '</span>'
+            ? '<br><span style="font-weight:600">' + (v._cargada ? 'cargada el ' : 'a la del ') + (v._ventaExistente.fecha.split('-').reverse().join('/')) + '</span>'
+            : '') +
+          (v._ventaExistente && !v._duplicado
+            ? '<br><span style="font-weight:600">' + escHtml(cursosDeVenta(v._ventaExistente).join(' + ')) + '</span>'
             : '') +
         '</div>'
       : '') +
@@ -8023,6 +8059,7 @@ function _renderImportPreview() {
   var wrap = document.getElementById('imp-preview-wrap');
   if (!_importRows.length) { wrap.style.display = 'none'; return; }
   _importMes = _mesDominanteImport();
+  _emparejarCargadasImport();
 
   // Si la tabla ya estaba dibujada, después de redibujarla se vuelve al mismo lugar
   var caja = wrap.querySelector('.imp-caja');
@@ -8032,7 +8069,7 @@ function _renderImportPreview() {
   // importarla igual, queda a la vista: nunca se importa algo que no se ve.
   var franja = 0;
   _importRows.forEach(function(v) {
-    v._oculta = _importEsconder && !!v._duplicado && v.seleccionada === false;
+    v._oculta = _importEsconder && !!v._cargada && v.seleccionada === false;
     if (!v._oculta) v._franja = franja++ % 2;
   });
 
