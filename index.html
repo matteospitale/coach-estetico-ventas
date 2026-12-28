@@ -691,6 +691,23 @@ body.admin-ro .admin-edit { display:none!important; }
 @media (max-width: 760px) { .ficha-num { display: grid !important; grid-template-columns: 1fr 1fr; width: 100%; } }
 @media (max-width: 760px) { .cs-num { grid-template-columns: 1fr 1fr !important; gap: 10px !important; } .cs-num > * { padding: 14px 10px !important; } .cs-num > * > div:nth-child(2) { font-size: 20px !important; } }
 #imp-preview-wrap input:not([type=checkbox]), #imp-preview-wrap select { background-color: var(--campo); }
+/* Importar Excel: usa todo el ancho de la pantalla para que entren todas las columnas */
+#modal-import-excel .modal { max-width: none; max-height: 92vh; display: flex; flex-direction: column; }
+@media (min-width: 960px) { #modal-import-excel { padding: 12px; } #modal-import-excel .modal { max-height: calc(100vh - 24px); } }
+.imp-caja { border-radius: 8px; border: 1px solid var(--border); overflow: auto; max-height: 60vh; }
+.imp-tabla { table-layout: fixed; min-width: 1616px; font-size: 12px; }
+.imp-c-check { width: 30px; } .imp-c-fecha { width: 122px; } .imp-c-asesor, .imp-c-tel { width: 118px; } .imp-c-id { width: 112px; } .imp-c-curso { width: 330px; } .imp-c-usd { width: 60px; }
+.imp-c-pago { width: 140px; } .imp-c-nombre { width: 90px; } .imp-c-pais { width: 96px; } .imp-c-canal { width: 100px; } .imp-c-mail { width: 224px; }
+.imp-curso { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+@media (max-width: 1720px) { .imp-tabla { min-width: 1420px; } .imp-c-mail { width: 180px; } .imp-c-curso { width: 180px; } .imp-curso { grid-template-columns: 1fr; } }
+.imp-aviso { margin-top: 2px; font-size: 12px; font-weight: 700; line-height: 1.3; }
+.imp-cargadas { display: flex; align-items: center; justify-content: space-between; gap: 10px 20px; flex-wrap: wrap; margin-bottom: 10px; padding: 8px 12px; background: rgba(155,94,155,.08); border: 1px solid rgba(155,94,155,.3); border-radius: 8px; font-size: 12.5px; color: var(--dianela); }
+.imp-sw { display: inline-flex; align-items: center; gap: 9px; font-weight: 600; color: var(--text); cursor: pointer; white-space: nowrap; }
+.imp-sw input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.imp-sw i { width: 38px; height: 22px; border-radius: 99px; background: var(--campo); border: 1px solid var(--glass-border); position: relative; flex: none; }
+.imp-sw i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; opacity: .6; transition: transform .16s; }
+.imp-sw input:checked + i { background: var(--accent); } .imp-sw input:checked + i::after { transform: translateX(16px); opacity: 1; }
+.imp-sw input:focus-visible + i { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* 2% y 6% caen muy cerca en la barra de comisión: se separan un poco para que se lean */
 .marcas.zonas span:nth-child(1) { transform: translateX(-85%); } .marcas.zonas span:nth-child(2) { transform: translateX(-15%); }
 /* Cotizaciones: un monto, las banderas al lado y el resultado grande, como en Inicio */
@@ -879,7 +896,7 @@ button.est-col.on { background: var(--surface); }
   <div class="lado-pie">
     <div id="nav-hola-nombre"></div>
     <button class="nav-b" id="btn-logout" onclick="logout()" style="display:none" title="Salir"><svg class="ic"><use href="#i-salir"/></svg><span>Salir</span></button>
-    <div class="version">v2.000</div>
+    <div class="version">v2.001</div>
   </div>
 </nav>
 
@@ -908,7 +925,7 @@ button.est-col.on { background: var(--surface); }
     <div class="hoja-tit">Más</div>
     <div id="hoja-items" style="display:grid;gap:4px"></div>
     <button class="nav-b" onclick="closeMobDrawer();logout()"><svg class="ic"><use href="#i-salir"/></svg><span>Salir</span></button>
-    <div class="version">v2.000</div>
+    <div class="version">v2.001</div>
   </div>
 </div>
 
@@ -7305,10 +7322,15 @@ async function eliminarUsuario(nombre) {
 // ── IMPORTAR VENTAS DESDE EXCEL ────────────────────────────────────────────
 var _importRows = [];
 var _importTieneColAsesor = false; // el Excel trae columna Asesor (libro general)
+var _importFormato = '';    // formato detectado, para refrescar el resumen de arriba
+var _importMes = '';        // mes que más se repite en el lote
+var _importEsconder = true; // esconde de la tabla las ventas que ya están en el Hub
 var _importSkippedRows = []; // filas del Excel descartadas por no tener Fecha/Monto válidos
 
 function abrirImportExcel() {
   _importRows = [];
+  _importFormato = '';
+  _importEsconder = true;
   var modal = document.getElementById('modal-import-excel');
   modal.classList.add('show');
   document.getElementById('imp-ventas-file').value = '';
@@ -7639,11 +7661,12 @@ async function procesarImportFiles() {
     }
 
     // Render preview
+    _importFormato = formato;
     _renderImportPreview();
     _renderImportStatus(formato);
     document.getElementById('imp-legend').style.display = '';
     document.getElementById('btn-importar-excel').style.display = '';
-    document.getElementById('btn-importar-excel').textContent = 'Importar ' + _importRows.length + ' ventas';
+    statusEl.scrollIntoView({ block: 'start' }); // la tabla queda entera a la vista
 
   } catch(err) {
     statusEl.textContent = '❌ Error: ' + err.message;
@@ -7673,14 +7696,6 @@ function _renderImportStatus(formato) {
     (_importRows.filter(function(v){ return v._asesorDudoso; }).length
       ? ' <span style="color:var(--danger);font-weight:600">· ' + _importRows.filter(function(v){ return v._asesorDudoso; }).length + ' sin reconocer, revisalas en la tabla</span>'
       : '') + '</div>';
-  // Ya cargadas: se avisa el conteo, sin entrar en quién la cargó. Vienen destildadas.
-  var yaCargadas = _importRows.filter(function(v){ return v._duplicado || v._parecida; });
-  if (yaCargadas.length) {
-    html += '<div style="margin-top:8px;padding:8px 10px;background:rgba(155,94,155,0.08);border:1px solid rgba(155,94,155,0.3);border-radius:8px;font-size:12px;color:var(--dianela)">' +
-      '<strong>' + yaCargadas.length + ' fila' + (yaCargadas.length!==1?'s':'') + ' ya ' + (yaCargadas.length!==1?'están':'está') + ' en el Hub</strong> — ' +
-      'vienen destildadas: no se importan de nuevo ni se pisa lo que ya está cargado.' +
-      '</div>';
-  }
   if (_importSkippedRows.length) {
     html += '<div style="margin-top:8px;padding:8px 10px;background:rgba(255,147,165,0.08);border:1px solid rgba(255,147,165,0.25);border-radius:8px;color:var(--danger);font-weight:600">' +
       '⚠️ ' + _importSkippedRows.length + ' fila' + (_importSkippedRows.length!==1?'s':'') + ' del Excel NO se ' + (_importSkippedRows.length!==1?'importaron':'importó') + ' (no van a estar en las ' + total + '):' +
@@ -7746,7 +7761,7 @@ function _marcarDuplicadoImport(v) {
 }
 
 // Re-evaluar una fila después de editar un campo que afecta la detección de duplicados.
-// Si cambió el veredicto, se re-tilda sola y se redibuja la tabla.
+// Si cambió el veredicto, se re-tilda sola.
 function _revalidarFilaImport(i) {
   var v = _importRows[i];
   if (!v) return;
@@ -7754,10 +7769,8 @@ function _revalidarFilaImport(i) {
   _marcarDuplicadoImport(v);
   if (v._duplicado !== eraDup || v._parecida !== eraParecida) {
     v.seleccionada = !(v._duplicado || v._parecida);
-    _renderImportPreview();
-  } else {
-    _checkImportReady();
   }
+  _refrescarFilaImport(i);
 }
 
 // Se corrigió el teléfono o el mail en el preview: puede ser otra persona
@@ -7779,11 +7792,12 @@ function _reidentificarFilaImport(i) {
     var hayAviso = !!(v._duplicado || v._parecida);
     if (hayAviso !== habiaAviso) v.seleccionada = !hayAviso;
   }
-  _renderImportPreview();
+  _refrescarFilaImport(i);
 }
 
+// "Todas" nunca tilda las que ya están en el Hub (pueden estar escondidas): esas, a mano y de a una
 function _toggleTodasImport(checked) {
-  _importRows.forEach(function(v){ v.seleccionada = checked; });
+  _importRows.forEach(function(v){ v.seleccionada = checked && !v._duplicado && !v._parecida; });
   _renderImportPreview();
 }
 
@@ -7791,6 +7805,11 @@ function _checkImportReady() {
   var btn = document.getElementById('btn-importar-excel');
   if (!btn || !_importRows.length) return;
   var seleccionadas = _importRows.filter(function(v){ return v.seleccionada !== false; });
+  var todas = document.getElementById('imp-check-all');
+  if (todas) {
+    var nuevas = _importRows.filter(function(v){ return !v._duplicado && !v._parecida; });
+    todas.checked = nuevas.length > 0 && nuevas.every(function(v){ return v.seleccionada !== false; });
+  }
   if (!seleccionadas.length) {
     btn.disabled = true;
     btn.style.opacity = '0.45';
@@ -7814,142 +7833,216 @@ function _checkImportReady() {
   }
 }
 
-function _renderImportPreview() {
-  var wrap = document.getElementById('imp-preview-wrap');
-  if (!_importRows.length) { wrap.style.display = 'none'; return; }
+// Mes que más se repite en el lote: sirve para marcar fechas sospechosas (ej. abril en un Excel de julio)
+function _mesDominanteImport() {
+  var mesCount = {};
+  _importRows.forEach(function(v){ var m=(v.fecha||'').substring(0,7); if(m) mesCount[m]=(mesCount[m]||0)+1; });
+  return Object.keys(mesCount).sort(function(a,b){ return mesCount[b]-mesCount[a]; })[0] || '';
+}
 
+// Aviso de las que ya están cargadas, con el interruptor para esconderlas
+function _barraCargadasImport() {
+  var dup = _importRows.filter(function(v){ return v._duplicado; }).length;
+  var par = _importRows.filter(function(v){ return v._parecida && !v._duplicado; }).length;
+  if (!dup && !par) return '';
+  var aLaVista = _importRows.filter(function(v){ return !v._oculta; }).length;
+  var txt = '';
+  if (dup) txt += '<strong>' + dup + (dup!==1 ? ' ventas ya están' : ' venta ya está') + ' en el Hub</strong>: no se ' + (dup!==1 ? 'importan' : 'importa') + ' de nuevo ni se pisa lo cargado. ';
+  if (par) txt += '<strong>' + par + (par!==1 ? ' se parecen' : ' se parece') + ' a una ya cargada</strong>: ' + (par!==1 ? 'vienen destildadas, revisalas' : 'viene destildada, revisala') + '. ';
+  if (aLaVista !== _importRows.length) txt += 'En la tabla ves ' + aLaVista + ' de ' + _importRows.length + '.';
+  return '<div class="imp-cargadas"><span>' + txt + '</span>' +
+    (dup ? '<label class="imp-sw"><input type="checkbox" id="imp-esconder"' + (_importEsconder ? ' checked' : '') + ' onchange="_esconderCargadasImport(this.checked)"><i></i>Esconder las ya cargadas</label>' : '') +
+    '</div>';
+}
+function _esconderCargadasImport(si) {
+  _importEsconder = si;
+  _renderImportPreview();
+  var sw = document.getElementById('imp-esconder');
+  if (sw) sw.focus();
+}
+
+// Actualiza una fila en su lugar, sin volver a dibujar la tabla: así no se pierde
+// ni el lugar donde estabas ni el campo en el que estás escribiendo.
+function _refrescarFilaImport(i) {
+  var mes = _mesDominanteImport();
+  if (mes !== _importMes) {
+    _importMes = mes;
+    _importRows.forEach(function(v, k) { _pisarFilaImport(k); });
+  } else {
+    _pisarFilaImport(i);
+  }
+  var barra = document.getElementById('imp-barra');
+  if (barra) barra.innerHTML = _barraCargadasImport();
+  if (_importFormato) _renderImportStatus(_importFormato);
+  _checkImportReady();
+}
+function _pisarFilaImport(i) {
+  var fila = document.getElementById('imp-fila-' + i);
+  if (!fila) return;
+  var molde = document.createElement('tbody');
+  molde.innerHTML = _filaImportHTML(_importRows[i], i);
+  var nueva = molde.firstElementChild;
+  fila.style.cssText = nueva.style.cssText;
+  Array.prototype.forEach.call(fila.children, function(td, k) {
+    var tdN = nueva.children[k];
+    var campos = td.querySelectorAll('input,select'), camposN = tdN.querySelectorAll('input,select');
+    if (!campos.length) { td.innerHTML = tdN.innerHTML; return; }
+    Array.prototype.forEach.call(campos, function(c, j) {
+      if (c.type === 'checkbox') c.checked = camposN[j].checked;
+      else if (c.value !== camposN[j].value) c.value = camposN[j].value;
+      c.style.cssText = camposN[j].style.cssText;
+    });
+    td.querySelectorAll('.imp-aviso').forEach(function(a) { a.remove(); });
+    tdN.querySelectorAll('.imp-aviso').forEach(function(a) { td.appendChild(a); });
+  });
+}
+
+function _filaImportHTML(v, i) {
   var PAGOS = ['Hotmart','Pesos Argentinos','Zelle','Bolívares','Pesos Chilenos','Pesos Dominicanos','Pesos Colombianos','Pesos Peruanos','PayPal','Binance'];
   var CANALES = ['Instagram','WhatsApp','IA/Web'];
 
   // Estilos base — selects no soportan background en todos los browsers, usamos border-color
-  var iBase  = 'padding:3px 6px;font-size:12px;border-radius:5px;font-family:inherit;outline:none;box-sizing:border-box;';
+  var iBase  = 'width:100%;padding:3px 6px;font-size:12px;border-radius:5px;font-family:inherit;outline:none;box-sizing:border-box;';
   var iOk    = iBase + 'border:1px solid var(--border);background:var(--campo);color:var(--text);';
   var iOkG   = iBase + 'border:1.5px solid rgba(74,140,92,0.6);background:rgba(74,140,92,0.07);color:var(--facundo);font-weight:600;'; // verde input (tiene bg)
   var iSelG  = iBase + 'border:1.5px solid rgba(74,140,92,0.6);color:var(--facundo);font-weight:600;';  // verde select (sin bg)
   var iErr   = iBase + 'border:1.5px solid var(--danger);background:rgba(255,120,80,0.08);color:var(--text);';
   var iSelE  = iBase + 'border:1.5px solid var(--danger);color:var(--text2);';                          // rojo select (sin bg)
 
-  // Mes dominante del lote — para marcar fechas sospechosas (ej. abril en un Excel de julio)
-  var mesCount = {};
-  _importRows.forEach(function(v){ var m=(v.fecha||'').substring(0,7); if(m) mesCount[m]=(mesCount[m]||0)+1; });
-  var mesDominante = Object.keys(mesCount).sort(function(a,b){ return mesCount[b]-mesCount[a]; })[0] || '';
+  var base      = v._base || {};
+  // Fila roja entera = persona nueva, sin nombre todavía · Celda roja = falta ese dato
+  var sinDatos  = !v.nombre;
+  var bg        = v._duplicado
+    ? 'rgba(155,94,155,0.09)'
+    : (sinDatos
+      ? 'rgba(255,120,80,0.07)'
+      : (v._franja ? 'rgba(255,255,255,0.18)' : 'var(--surface)'));
+  var rowBorder = sinDatos ? 'border-bottom:1px solid rgba(255,120,80,0.18)' : 'border-bottom:1px solid var(--border)';
 
-  var cols = ['Fecha','Asesor','Teléfono','ID','Curso','$ USD','Pago','Nombre','Apellido','País','Canal','Email'];
-  var html = '<div style="border-radius:8px;border:1px solid var(--border);overflow:auto;max-height:52vh">';
-  html += '<table style="border-collapse:collapse;font-size:12px;table-layout:auto">';
+  // Input editable: vacío → rojo, completado con la ficha → verde, del Excel → normal
+  function inp(field, val, ph) {
+    var st = !val ? iErr : (base[field] === val ? iOkG : iOk);
+    var escaped = (val||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+    return '<td style="padding:3px 5px"><input type="text" value="' + escaped + '" placeholder="' + ph + '" ' +
+      'oninput="_importRows[' + i + '].' + field + '=this.value;' +
+      'this.style.cssText=this.value?\'' + iOk + '\':\'' + iErr + '\';_checkImportReady()" ' +
+      (field === 'telefono' || field === 'email' ? 'onchange="_reidentificarFilaImport(' + i + ')" ' : '') +
+      'style="' + st + '"></td>';
+  }
+
+  // Pago — select: vacío o no reconocido → borde rojo
+  function pagoTd(val) {
+    var ok = val && PAGOS.includes(val);
+    var st = ok ? iOk : iSelE;
+    var s = '<select onchange="_importRows[' + i + '].pago=this.value;this.style.border=\'1px solid var(--border)\';_checkImportReady()" style="' + st + 'cursor:pointer">';
+    s += '<option value="">— elegir —</option>';
+    PAGOS.forEach(function(o) { s += '<option value="' + o + '"' + (val===o?' selected':'') + '>' + o + '</option>'; });
+    return '<td style="padding:3px 5px">' + s + '</select></td>';
+  }
+
+  // Canal — select: verde con borde si salió de la ficha
+  function canalTd(val) {
+    var st = base.canal === val ? iSelG : iOk;
+    var s = '<select onchange="_importRows[' + i + '].canal=this.value" style="' + st + 'cursor:pointer">';
+    CANALES.forEach(function(o) { s += '<option value="' + o + '"' + (val===o?' selected':'') + '>' + o + '</option>'; });
+    return '<td style="padding:3px 5px">' + s + '</select></td>';
+  }
+
+  // Curso — input con datalist: naranja si no está en la lista oficial, rojo si vacío
+  function cursoTd(val) {
+    var isOfficial = val && CURSOS.includes(val);
+    var iWarn = iBase + 'border:1.5px solid var(--ojo);background:rgba(255,200,90,0.07);color:var(--text);';
+    var st = !val ? iErr : (isOfficial ? iOk : iWarn);
+    var escaped = (val||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+    var dlId = 'cdl' + i;
+    var opts = CURSOS.map(function(c){ return '<option value="' + c.replace(/"/g,'&quot;') + '">'; }).join('');
+    var comboEsc = (v.cursoCombo||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+    return '<td style="padding:3px 5px"><div class="imp-curso">' +
+      '<input type="text" list="' + dlId + '" value="' + escaped + '" placeholder="Curso..." ' +
+      'oninput="_importRows[' + i + '].curso=this.value;var ok=CURSOS.includes(this.value);' +
+      'this.style.cssText=this.value?(ok?\'' + iOk + '\':\'' + iWarn + '\'):\'' + iErr + '\';_checkImportReady()" ' +
+      'style="' + st + '">' +
+      '<datalist id="' + dlId + '">' + opts + '</datalist>' +
+      '<input type="text" list="' + dlId + '" value="' + comboEsc + '" placeholder="+ combo (opcional)" ' +
+      'oninput="_importRows[' + i + '].cursoCombo=this.value;_checkImportReady()" ' +
+      'style="' + iBase + 'border:1px dashed var(--border);color:var(--text3)">' +
+      '</div></td>';
+  }
+
+  var mesFila = (v.fecha||'').substring(0,7);
+  var fechaSospechosa = _importMes && mesFila && mesFila !== _importMes;
+  var fechaSt = fechaSospechosa
+    ? iBase + 'border:1.5px solid var(--ojo);background:rgba(255,200,90,0.1);color:var(--ojo);font-weight:700;'
+    : iBase + 'border:1px solid var(--border);background:transparent;color:var(--text2);';
+  var html = '<tr id="imp-fila-' + i + '" style="' + rowBorder + ';background:' + bg + (v.seleccionada===false?';opacity:0.5':'') + '">';
+  html += '<td style="padding:5px 6px;text-align:center"><input type="checkbox" ' + (v.seleccionada!==false?'checked':'') + ' onchange="_importRows[' + i + '].seleccionada=this.checked;_refrescarFilaImport(' + i + ')" style="accent-color:var(--accent);width:14px;height:14px;cursor:pointer"></td>';
+  html += '<td style="padding:3px 5px">' +
+    '<input type="date" value="' + (v.fecha||'') + '" onchange="_importRows[' + i + '].fecha=this.value;_revalidarFilaImport(' + i + ')" style="' + fechaSt + 'cursor:pointer">' +
+    (fechaSospechosa ? '<div class="imp-aviso" style="color:var(--ojo)">⚠ Fuera de ' + mesLabel(_importMes) + '</div>' : '') +
+    '</td>';
+  // Asesor — select por fila: verde si vino del Excel, rojo si el nombre no se entendió
+  html += '<td style="padding:3px 5px">' +
+    '<select onchange="_importRows[' + i + '].asesor=this.value;_importRows[' + i + ']._asesorDudoso=false;_refrescarFilaImport(' + i + ')" style="' +
+      (v._asesorDudoso ? iSelE : (_importTieneColAsesor ? iSelG : iOk)) + 'cursor:pointer">' +
+    ASESORES_HUB.map(function(o){ return '<option value="' + o + '"' + (v.asesor===o?' selected':'') + '>' + o + '</option>'; }).join('') +
+    '</select>' +
+    (v._asesorDudoso ? '<div class="imp-aviso" style="color:var(--danger)">⚠ Revisá el asesor</div>' : '') +
+    '</td>';
+  html += inp('telefono', v.telefono, '+549...');
+  html += '<td style="padding:3px 8px;font-size:12px">' +
+    (v.alumnaId ? '<strong style="color:var(--accent)">' + v.alumnaId + '</strong>' : '<span style="color:var(--text2);font-weight:600">Nueva</span>') +
+    // Ya cargada: se avisa cuándo se cargó, para no importarla de nuevo
+    (v._duplicado || v._parecida
+      ? '<div class="imp-aviso" style="color:var(--dianela)">' +
+          (v._duplicado ? '⚠ Ya existe' : '⚠ Parecida a una ya cargada') +
+          (v._ventaExistente && v._ventaExistente.fecha
+            ? '<br><span style="font-weight:600">cargada el ' + (v._ventaExistente.fecha.split('-').reverse().join('/')) + '</span>'
+            : '') +
+        '</div>'
+      : '') +
+    '</td>';
+  html += cursoTd(v.curso);
+  html += '<td style="padding:5px 10px;text-align:right;font-weight:700;white-space:nowrap">$' + (v.monto||0).toLocaleString('en-US') + '</td>';
+  html += pagoTd(v.pago);
+  html += inp('nombre',   v.nombre,   'Nombre');
+  html += inp('apellido', v.apellido, 'Apellido');
+  html += inp('pais',     v.pais,     'País');
+  html += canalTd(v.canal);
+  html += inp('email',    v.email,    'email@..');
+  return html + '</tr>';
+}
+
+function _renderImportPreview() {
+  var wrap = document.getElementById('imp-preview-wrap');
+  if (!_importRows.length) { wrap.style.display = 'none'; return; }
+  _importMes = _mesDominanteImport();
+
+  // Si la tabla ya estaba dibujada, después de redibujarla se vuelve al mismo lugar
+  var caja = wrap.querySelector('.imp-caja');
+  var arriba = caja ? caja.scrollTop : 0, costado = caja ? caja.scrollLeft : 0;
+
+  // Las ya cargadas se esconden si el interruptor está prendido. Si una se tildó a mano para
+  // importarla igual, queda a la vista: nunca se importa algo que no se ve.
+  var franja = 0;
+  _importRows.forEach(function(v) {
+    v._oculta = _importEsconder && !!v._duplicado && v.seleccionada === false;
+    if (!v._oculta) v._franja = franja++ % 2;
+  });
+
+  var cols = [['Fecha','fecha'],['Asesor','asesor'],['Teléfono','tel'],['ID','id'],['Curso','curso'],['$ USD','usd'],['Pago','pago'],['Nombre','nombre'],['Apellido','nombre'],['País','pais'],['Canal','canal'],['Email','mail']];
+  var html = '<div id="imp-barra">' + _barraCargadasImport() + '</div>';
+  html += '<div class="imp-caja"><table class="imp-tabla">';
   html += '<thead><tr style="background:#35151F;position:sticky;top:0;z-index:2">';
-  html += '<th style="padding:7px 6px;text-align:center;border-bottom:1.5px solid var(--border)"><input type="checkbox" id="imp-check-all" checked title="Seleccionar / deseleccionar todas" onchange="_toggleTodasImport(this.checked)" style="accent-color:var(--accent);width:14px;height:14px;cursor:pointer"></th>';
+  html += '<th class="imp-c-check" style="padding:7px 6px;text-align:center;border-bottom:1.5px solid var(--border)"><input type="checkbox" id="imp-check-all" title="Seleccionar / deseleccionar todas las que no están en el Hub" onchange="_toggleTodasImport(this.checked)" style="accent-color:var(--accent);width:14px;height:14px;cursor:pointer"></th>';
   cols.forEach(function(c) {
-    html += '<th style="padding:7px 10px;font-weight:600;text-align:left;white-space:nowrap;color:var(--text2);border-bottom:1.5px solid var(--border)">' + c + '</th>';
+    html += '<th class="imp-c-' + c[1] + '" style="padding:7px 10px;font-weight:600;text-align:left;white-space:nowrap;color:var(--text2);border-bottom:1.5px solid var(--border)">' + c[0] + '</th>';
   });
   html += '</tr></thead><tbody>';
 
-  _importRows.forEach(function(v, i) {
-    var base      = v._base || {};
-    // Fila roja entera = persona nueva, sin nombre todavía · Celda roja = falta ese dato
-    var sinDatos  = !v.nombre;
-    var bg        = v._duplicado
-      ? 'rgba(155,94,155,0.09)'
-      : (sinDatos
-        ? 'rgba(255,120,80,0.07)'
-        : (i % 2 === 0 ? 'var(--surface)' : 'rgba(255,255,255,0.18)'));
-    var rowBorder = sinDatos ? 'border-bottom:1px solid rgba(255,120,80,0.18)' : 'border-bottom:1px solid var(--border)';
-
-    // Input editable: vacío → rojo, completado con la ficha → verde, del Excel → normal
-    function inp(field, val, ph, w) {
-      var st = !val ? iErr : (base[field] === val ? iOkG : iOk);
-      var escaped = (val||'').replace(/"/g,'&quot;').replace(/</g,'&lt;');
-      return '<td style="padding:3px 5px;white-space:nowrap"><input type="text" value="' + escaped + '" placeholder="' + ph + '" ' +
-        'oninput="_importRows[' + i + '].' + field + '=this.value;this.style.cssText=this.value?' +
-        '\'border:1px solid var(--border);background:var(--campo);color:var(--text);\':' +
-        '\'border:1.5px solid var(--danger);background:rgba(255,120,80,0.08);color:var(--text);\';' +
-        'this.style.padding=\'3px 6px\';this.style.width=\'' + w + '\';_checkImportReady()" ' +
-        (field === 'telefono' || field === 'email' ? 'onchange="_reidentificarFilaImport(' + i + ')" ' : '') +
-        'style="' + st + 'width:' + w + '"></td>';
-    }
-
-    // Pago — select: vacío o no reconocido → borde rojo
-    function pagoTd(val) {
-      var ok = val && PAGOS.includes(val);
-      var st = ok ? iOk : iSelE;
-      var s = '<select onchange="_importRows[' + i + '].pago=this.value;this.style.border=\'1px solid var(--border)\';_checkImportReady()" style="' + st + 'width:182px;cursor:pointer">';
-      s += '<option value="">— elegir —</option>';
-      PAGOS.forEach(function(o) { s += '<option value="' + o + '"' + (val===o?' selected':'') + '>' + o + '</option>'; });
-      return '<td style="padding:3px 5px">' + s + '</select></td>';
-    }
-
-    // Canal — select: verde con borde si salió de la ficha
-    function canalTd(val) {
-      var st = base.canal === val ? iSelG : iOk;
-      var s = '<select onchange="_importRows[' + i + '].canal=this.value" style="' + st + 'width:102px;cursor:pointer">';
-      CANALES.forEach(function(o) { s += '<option value="' + o + '"' + (val===o?' selected':'') + '>' + o + '</option>'; });
-      return '<td style="padding:3px 5px">' + s + '</select></td>';
-    }
-
-    // Curso — input con datalist: naranja si no está en la lista oficial, rojo si vacío
-    function cursoTd(val) {
-      var isOfficial = val && CURSOS.includes(val);
-      var iWarn = iBase + 'border:1.5px solid var(--ojo);background:rgba(255,200,90,0.07);color:var(--text);';
-      var st = !val ? iErr : (isOfficial ? iOk : iWarn);
-      var escaped = (val||'').replace(/"/g,'&quot;').replace(/</g,'&lt;');
-      var dlId = 'cdl' + i;
-      var opts = CURSOS.map(function(c){ return '<option value="' + c.replace(/"/g,'&quot;') + '">'; }).join('');
-      var comboEsc = (v.cursoCombo||'').replace(/"/g,'&quot;').replace(/</g,'&lt;');
-      return '<td style="padding:3px 5px;white-space:nowrap">' +
-        '<input type="text" list="' + dlId + '" value="' + escaped + '" placeholder="Curso..." ' +
-        'oninput="_importRows[' + i + '].curso=this.value;var ok=CURSOS.includes(this.value);' +
-        'this.style.cssText=this.value?(ok?\'' + iOk + '\':\'' + iWarn + '\'):\'' + iErr + '\';' +
-        'this.style.width=\'180px\';_checkImportReady()" ' +
-        'style="' + st + 'width:180px">' +
-        '<datalist id="' + dlId + '">' + opts + '</datalist>' +
-        '<input type="text" list="' + dlId + '" value="' + comboEsc + '" placeholder="+ combo (opcional)" ' +
-        'oninput="_importRows[' + i + '].cursoCombo=this.value;_checkImportReady()" ' +
-        'style="' + iBase + 'border:1px dashed var(--border);color:var(--text3);width:180px;margin-top:3px">' +
-        '</td>';
-    }
-
-    var mesFila = (v.fecha||'').substring(0,7);
-    var fechaSospechosa = mesDominante && mesFila && mesFila !== mesDominante;
-    var fechaSt = fechaSospechosa
-      ? iBase + 'border:1.5px solid var(--ojo);background:rgba(255,200,90,0.1);color:var(--ojo);font-weight:700;'
-      : iBase + 'border:1px solid var(--border);background:transparent;color:var(--text2);';
-    html += '<tr style="' + rowBorder + ';background:' + bg + (v.seleccionada===false?';opacity:0.5':'') + '">';
-    html += '<td style="padding:5px 6px;text-align:center"><input type="checkbox" ' + (v.seleccionada!==false?'checked':'') + ' onchange="_importRows[' + i + '].seleccionada=this.checked;_checkImportReady()" style="accent-color:var(--accent);width:14px;height:14px;cursor:pointer"></td>';
-    html += '<td style="padding:3px 5px;white-space:nowrap">' +
-      '<input type="date" value="' + (v.fecha||'') + '" onchange="_importRows[' + i + '].fecha=this.value;_revalidarFilaImport(' + i + ')" style="' + fechaSt + 'width:118px;cursor:pointer">' +
-      (fechaSospechosa ? '<div style="font-size:12px;color:var(--ojo);font-weight:700;white-space:nowrap">⚠ Fuera de ' + mesLabel(mesDominante) + '</div>' : '') +
-      '</td>';
-    // Asesor — select por fila: verde si vino del Excel, rojo si el nombre no se entendió
-    html += '<td style="padding:3px 5px;white-space:nowrap">' +
-      '<select onchange="_importRows[' + i + '].asesor=this.value;_importRows[' + i + ']._asesorDudoso=false;_renderImportPreview()" style="' +
-        (v._asesorDudoso ? iSelE : (_importTieneColAsesor ? iSelG : iOk)) + 'width:124px;cursor:pointer">' +
-      ASESORES_HUB.map(function(o){ return '<option value="' + o + '"' + (v.asesor===o?' selected':'') + '>' + o + '</option>'; }).join('') +
-      '</select>' +
-      (v._asesorDudoso ? '<div style="font-size:12px;color:var(--danger);font-weight:700">⚠ Revisá el asesor</div>' : '') +
-      '</td>';
-    html += inp('telefono', v.telefono, '+549...', '112px');
-    html += '<td style="padding:3px 8px;white-space:nowrap;font-size:12px">' +
-      (v.alumnaId ? '<strong style="color:var(--accent)">' + v.alumnaId + '</strong>' : '<span style="color:var(--text2);font-weight:600">Nueva</span>') +
-      // Ya cargada: se avisa cuándo se cargó, para no importarla de nuevo
-      (v._duplicado || v._parecida
-        ? '<div style="color:var(--dianela);font-weight:700;font-size:12px;white-space:nowrap;margin-top:2px">' +
-            (v._duplicado ? '⚠ Ya existe' : '⚠ Parecida a una ya cargada') +
-            (v._ventaExistente && v._ventaExistente.fecha
-              ? '<br><span style="font-weight:600">cargada el ' + (v._ventaExistente.fecha.split('-').reverse().join('/')) + '</span>'
-              : '') +
-          '</div>'
-        : '') +
-      '</td>';
-    html += cursoTd(v.curso);
-    html += '<td style="padding:5px 10px;text-align:right;font-weight:700;white-space:nowrap">$' + (v.monto||0).toLocaleString('en-US') + '</td>';
-    html += pagoTd(v.pago);
-    html += inp('nombre',   v.nombre,   'Nombre',   '78px');
-    html += inp('apellido', v.apellido, 'Apellido', '88px');
-    html += inp('pais',     v.pais,     'País',     '96px');
-    html += canalTd(v.canal);
-    html += inp('email',    v.email,    'email@..', '124px');
-    html += '</tr>';
-  });
+  _importRows.forEach(function(v, i) { if (!v._oculta) html += _filaImportHTML(v, i); });
+  if (!franja) {
+    html += '<tr><td colspan="' + (cols.length + 1) + '" style="padding:26px 18px;text-align:center;font-size:13.5px;color:var(--text2)">No hay nada nuevo: todas las ventas de este Excel ya están en el Hub.</td></tr>';
+  }
 
   _importSkippedRows.forEach(function(s) {
     html += '<tr style="background:rgba(255,120,80,0.1);border-bottom:1px solid rgba(255,120,80,0.18)">' +
@@ -7963,6 +8056,9 @@ function _renderImportPreview() {
   html += '</tbody></table></div>';
   wrap.innerHTML = html;
   wrap.style.display = '';
+  caja = wrap.querySelector('.imp-caja');
+  caja.scrollTop = arriba;
+  caja.scrollLeft = costado;
   _checkImportReady();
 }
 
@@ -8019,6 +8115,7 @@ async function ejecutarImportExcel() {
   if (fail > 0) {
     // Sacar de la lista las que sí se importaron, para no duplicarlas si reintentan
     _importRows = _importRows.filter(function(v){ return importadasOk.indexOf(v) === -1; });
+    _importFormato = ''; // que el aviso de las que fallaron no se borre al corregir una fila
     statusEl.innerHTML = '✅ ' + ok + ' ventas importadas · <span style="color:var(--danger);font-weight:600">⚠️ ' + fail + ' fallaron (' + escHtml(fallidas.join(', ')) + ') — reintentá con "Importar" de nuevo</span>';
     showToast(ok + ' importadas · ' + fail + ' fallaron');
     _renderImportPreview();
@@ -8096,7 +8193,7 @@ document.getElementById('f-fecha').valueAsDate = new Date();
 
 <!-- MODAL IMPORTAR EXCEL -->
 <div class="modal-overlay" id="modal-import-excel" onclick="if(event.target===this)cerrarImportExcel()">
-  <div class="modal" style="max-width:min(1240px,98vw);width:98vw;max-height:92vh;display:flex;flex-direction:column">
+  <div class="modal">
     <div class="modal-title" style="display:flex;align-items:center;justify-content:space-between">
       <span>📊 Importar ventas desde Excel</span>
       <button onclick="cerrarImportExcel()" style="background:none;border:none;font-size:18px;cursor:pointer;color:var(--text3);padding:0 4px">✕</button>
@@ -8127,7 +8224,7 @@ document.getElementById('f-fecha').valueAsDate = new Date();
         <button class="btn btn-accent" onclick="procesarImportFiles()">🔍 Leer y previsualizar</button>
       </div>
       <div id="imp-status" style="font-size:12px;color:var(--text3);margin-bottom:10px;min-height:18px"></div>
-      <div id="imp-preview-wrap" style="display:none;margin-bottom:10px;overflow-x:auto"></div>
+      <div id="imp-preview-wrap" style="display:none;margin-bottom:10px"></div>
       <div id="imp-legend" style="display:none;font-size:12px;color:var(--text3)">
         🟢 <span style="color:var(--facundo);font-weight:600">Verde</span> = lo completó el Hub con la ficha de esa persona · Las ventas se importan como <strong>Pendiente</strong>
       </div>
