@@ -896,7 +896,7 @@ button.est-col.on { background: var(--surface); }
   <div class="lado-pie">
     <div id="nav-hola-nombre"></div>
     <button class="nav-b" id="btn-logout" onclick="logout()" style="display:none" title="Salir"><svg class="ic"><use href="#i-salir"/></svg><span>Salir</span></button>
-    <div class="version">v2.003</div>
+    <div class="version">v2.004</div>
   </div>
 </nav>
 
@@ -925,7 +925,7 @@ button.est-col.on { background: var(--surface); }
     <div class="hoja-tit">Más</div>
     <div id="hoja-items" style="display:grid;gap:4px"></div>
     <button class="nav-b" onclick="closeMobDrawer();logout()"><svg class="ic"><use href="#i-salir"/></svg><span>Salir</span></button>
-    <div class="version">v2.003</div>
+    <div class="version">v2.004</div>
   </div>
 </div>
 
@@ -4161,6 +4161,9 @@ const CURSO_ALIASES = {
   'abordaje estrias':     'Abordaje Inteligente Estrías',
   'despigmentacion':      'Actualización en Despigmentación',
   'actualizacion despigmentacion': 'Actualización en Despigmentación',
+  // Renovación y Migración son lo mismo (Matteo, 28/12/2026). Va al final a propósito:
+  // "Renovación Life+" tiene que seguir reconociéndose como Life+.
+  'renov':                'Migración',
 };
 
 // ¿La celda entera ES un curso del catálogo? Comparación EXACTA, sin búsqueda parcial.
@@ -7787,7 +7790,7 @@ function _emparejarCargadasImport() {
         return idDeVenta(ex) === v.alumnaId && _compararImport(v, ex) === que &&
           (que !== 'fecha' || (ex.fecha >= desde && ex.fecha <= hasta));
       });
-      var ex = posibles.filter(function(x){ return usadas.indexOf(x) === -1; })[0] || (que === 'igual' ? posibles[0] : null);
+      var ex = posibles.filter(function(x){ return usadas.indexOf(x) === -1; })[0];
       if (!ex) return;
       usadas.push(ex);
       v._cargada = que;
@@ -7879,16 +7882,14 @@ function _mesDominanteImport() {
 // Aviso de las que ya están cargadas, con el interruptor para esconderlas
 function _barraCargadasImport() {
   var dup = _importRows.filter(function(v){ return v._cargada; }).length;
-  var par = _importRows.filter(function(v){ return v._parecida && !v._cargada; }).length;
-  var otroCurso = _importRows.filter(function(v){ return v._cargada === 'curso'; }).length;
-  var otraFecha = _importRows.filter(function(v){ return v._cargada === 'fecha'; }).length;
+  var par = _importRows.filter(function(v){ return (v._duplicado || v._parecida) && !v._cargada; }).length;
   if (!dup && !par) return '';
-  var aLaVista = _importRows.filter(function(v){ return !v._oculta; }).length;
-  var txt = '';
-  if (dup) txt += '<strong>' + dup + (dup!==1 ? ' ventas ya están' : ' venta ya está') + ' en el Hub</strong>: no se ' + (dup!==1 ? 'importan' : 'importa') + ' de nuevo ni se pisa lo cargado. ';
-  if (otroCurso || otraFecha) txt += 'De esas, ' + [otroCurso ? otroCurso + ' con otro nombre de curso' : '', otraFecha ? otraFecha + ' con otra fecha' : ''].filter(Boolean).join(' y ') + '. ';
-  if (par) txt += '<strong>' + par + (par!==1 ? ' se parecen' : ' se parece') + ' a una ya cargada</strong>: ' + (par!==1 ? 'vienen destildadas, revisalas' : 'viene destildada, revisala') + '. ';
-  if (aLaVista !== _importRows.length) txt += 'En la tabla ves ' + aLaVista + ' de ' + _importRows.length + '.';
+  var faltan = _importRows.length - dup - par;
+  var txt = faltan
+    ? '<strong>' + (faltan!==1 ? 'Faltan' : 'Falta') + ' cargar ' + faltan + '</strong> de ' + _importRows.length + '.'
+    : '<strong>No falta cargar ninguna.</strong>';
+  if (dup) txt += dup!==1 ? ' ' + dup + ' ya están en el Hub.' : ' 1 ya está en el Hub.';
+  if (par) txt += ' <strong>' + par + (par!==1 ? ' dudosas' : ' dudosa') + '</strong>, por si es una venta repetida: ' + (par!==1 ? 'tildalas solo si son' : 'tildala solo si es') + ' otra compra.';
   return '<div class="imp-cargadas"><span>' + txt + '</span>' +
     (dup ? '<label class="imp-sw"><input type="checkbox" id="imp-esconder"' + (_importEsconder ? ' checked' : '') + ' onchange="_esconderCargadasImport(this.checked)"><i></i>Esconder las ya cargadas</label>' : '') +
     '</div>';
